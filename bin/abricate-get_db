@@ -14,6 +14,8 @@ use Data::Dumper;
 #use LWP::Simple;
 use File::Fetch;
 use JSON;
+use File::Copy;
+use IO::Uncompress::Gunzip qw($GunzipError);
 
 #..............................................................................
 # Globals
@@ -42,8 +44,16 @@ my $DATABASES = join(' ', sort keys %DATABASE);
 #..............................................................................
 # Command line options
 
-my(@Options, $debug, $outdir, $db, $force);
+my(@Options, $debug, $outdir, $db, $force, $vfdb_file);
 setOptions();
+
+
+# --build_vfdb_from_file implies --db vfdb
+if (defined $vfdb_file && $vfdb_file =~ /\S/) {
+   $db = 'vfdb' unless $db;
+   $db eq 'vfdb' or err("--build_vfdb_from_file is only compatible with --db vfdb (got '$db')");
+   $vfdb_file = abs_path($vfdb_file);
+}
 
 $db or err("Please choose a --db from: $DATABASES");
 exists $DATABASE{$db} or err("Unknown --db '$db', choose from: $DATABASES ");
@@ -542,9 +552,23 @@ sub get_victors {
 
 #..............................................................................
 sub get_vfdb {
-  download('http://www.mgc.ac.cn/VFs/Down/VFDB_setA_nt.fas.gz', 'vfdb.fa.gz');
-  system("gzip -f -d -c vfdb.fa.gz > vfdb.fa");
-  my $seqs = load_fasta("vfdb.fa");
+  my $fasta = 'vfdb.fa';
+  my $target = 'vfdb.fa.gz';
+  if (defined $vfdb_file) {
+     msg("Using local VFDB file: $vfdb_file");
+     copy($vfdb_file, $target) or err("copy error $vfdb_file to $target : $!");
+  }
+  else { # download file 
+    download('http://www.mgc.ac.cn/VFs/Down/VFDB_setA_nt.fas.gz', $target);
+  }
+  #---- uncompress gz file using perl inners instead of system command
+  my $gz = IO::Uncompress::Gunzip->new($target) or err("Cannot gunzip $target: $GunzipError");
+  open my $out, '>', $fasta or err("Can't write $fasta: $!");
+  while (my $line = <$gz>) { print $out $line }
+  close $out;
+  close $gz;
+   
+   my $seqs = load_fasta($fasta);
 
   # >VFG000676(gb|AAD32411) (lef) anthrax toxin lethal factor precursor [Anthrax toxin (VF0142)] [Bacillus anthracis str. Sterne]
   for my $s (@$seqs) {
@@ -840,6 +864,8 @@ sub setOptions {
     {OPT=>"dbdir=s", VAR=>\$outdir, DEFAULT=>abs_path("$FindBin::RealBin/../db"), DESC=>"Parent folder"},
     {OPT=>"db=s",    VAR=>\$db, DEFAULT=>"",  DESC=>"Choices: $DATABASES" },
     {OPT=>"force!",  VAR=>\$force, DEFAULT=>0, DESC=>"Force download even if exists"},
+    {OPT=>"build_vfdb_from_file=s", VAR=>\$vfdb_file, DEFAULT=>"",
+       DESC=>"Build vfdb from a local nucleotide VFDB FASTA (.fas.gz) instead of downloading"},
   );
 
   &GetOptions(map {$_->{OPT}, $_->{VAR}} @Options) || usage(1);
