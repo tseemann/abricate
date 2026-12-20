@@ -3,7 +3,6 @@ channels:
   - bioconda
 dependencies:
   - perl >=5.32
-  - perl-bioperl >=1.7
   - perl-path-tiny
   - perl-list-moreutils
   - perl-json

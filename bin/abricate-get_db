@@ -2,8 +2,6 @@
 
 use strict;
 use FindBin;
-use Bio::SeqIO;
-use Bio::Seq;
 use Path::Tiny;
 use File::Basename;
 use File::Spec;
@@ -300,33 +298,31 @@ sub get_ncbi {
   # NEW! 5 DEC 2025
   # >WP_061158039.1|NG_050200.1|1|1|blaTEM-156|blaTEM|class_A_beta-lactamase_TEM-156 NG_050200.1:101-961
   my @seq;
-  my $in = Bio::SeqIO->new(-file=>$name, -format=>"fasta");
-  while (my $rec = $in->next_seq) {
+  read_fasta($name, sub {
+    my($rec) = @_;
     # parse ID
-    my($gi,$pi,$acc,$fp,$fn,$gene,$fam,$prod) = split m/\|/, $rec->id;
-    # https://github.com/ncbi/amr/issues/173
-    my($pi,$acc,$fp,$fn,$gene,$fam,$prod) = split m/\|/, $rec->id;
+    my($pi,$acc,$fp,$fn,$gene,$fam,$prod) = split m/\|/, $rec->{ID};
     # skip fusion genes
-    next unless $fp==1 and $fn==1;
+    return unless $fp==1 and $fn==1;
     # only keep true ARGs
     $acc .= ".1" unless $acc =~ m/\.\d+$/;
-    my $t = $tsv->{$acc} or next;
-    next unless $t->{scope} eq 'core';
-    next unless $t->{type} eq 'AMR';
-    next unless $t->{subtype} eq 'AMR';    
+    my $t = $tsv->{$acc} or return;
+    return unless $t->{scope} eq 'core';
+    return unless $t->{type} eq 'AMR';
+    return unless $t->{subtype} eq 'AMR';
     # construct sequence record
     $prod =~ s/_/ /g;
     err("$pi: gene is empty") unless $gene;
     err("$pi: product is empty") unless $prod;
     my $s = { ID=>$gene, ACC=>$t->{refseq_nucleotide_accession}, 
-              DESC=>$prod, SEQ=>$rec->seq,
+              DESC=>$prod, SEQ=>$rec->{SEQ},
               ABX=>[ split m'/', $t->{subclass} ]
             };
     push @seq, $s;
     msg("[$name]", 0+@seq, "|", $s->{ID}, "|", $s->{ACC}, "|", $s->{DESC});
     #msg(Dumper($s));
     msg($s->{ID}, " is fusion $fp/$fn") if "$fp$fn" ne '11';
-  }
+  });
   return \@seq;
 }
 
@@ -690,24 +686,30 @@ sub is_full_gene {
     return;
   }
 
-  my $seq = Bio::Seq->new( -id=>$s->{ID}, -seq=>$s->{SEQ} );
-
-  my $aa = $seq->translate->seq;
-
-  if ($aa =~ m/\*./) {
+  if (has_internal_stop($s->{SEQ})) {
     wrn("$id - has internal stop codons, trying revcom");
-    $aa = $seq->revcom->translate->seq;
-    if ($aa =~ m/\*./) {
+    my $revcom = reverse $s->{SEQ};
+    $revcom =~ tr/ACGT/TGCA/;
+    if (has_internal_stop($revcom)) {
       wrn("$id - revcom has internal stop codons too");
       return;
     }
     else {
       msg("$id - revcom resolves problem, hooray!");
-      $s->{SEQ} = $seq->revcom->seq;
+      $s->{SEQ} = $revcom;
     }
   }
 
   return $L;
+}
+
+#..............................................................................
+sub has_internal_stop {
+  my($seq) = @_;
+  for (my $i = 0; $i < length($seq) - 3; $i += 3) {
+    return 1 if substr($seq, $i, 3) =~ /^(?:TAA|TAG|TGA)$/;
+  }
+  return 0;
 }
 
 #..............................................................................
@@ -758,31 +760,59 @@ sub load_tabular {
 }
 
 #..............................................................................
+sub read_fasta {
+  my($fasta, $consume) = @_;
+  open my $in, '<', $fasta or err("Can't read FASTA file: $fasta: $!");
+  my $record;
+  while (my $line = <$in>) {
+    if ($line =~ /^>/) {
+      $consume->($record) if $record;
+      $line =~ s/[\r\n]+$//;
+      my($id, $desc) = $line =~ /^>\s*(\S+)\s*(.*)$/;
+      defined($id) && length($id) or err("Empty ID in $fasta");
+      $record = { ID=>$id, DESC=>$desc, SEQ=>'' };
+    }
+    else {
+      next if !$record && $line =~ /^\s*$/;
+      $record or err("Invalid FASTA file: $fasta");
+      $line =~ s/[\s>]//g;
+      $record->{SEQ} .= $line;
+    }
+  }
+  $consume->($record) if $record;
+  close $in or err("Can't close FASTA file: $fasta: $!");
+}
+
+#..............................................................................
 sub load_fasta {
   my($fasta) = @_;
   my %seen;
-  my $list;
+  my $list = [];
   my $dbtype = 'unknown';
   msg("load_fasta: $fasta");
-  my $in = Bio::SeqIO->new(-file=>$fasta, -format=>'fasta');
-  while (my $seq = $in->next_seq) {
-    my $id = $seq->id or err("Empty ID in $fasta");
+  read_fasta($fasta, sub {
+    my($seq) = @_;
+    my $id = $seq->{ID};
     if ($seen{$id}) {
       wrn("Duplicate ID '$id' in $fasta");
       $id = $id.'_dupe';
     }
     $seen{$id}++;
-    my $s = uc($seq->seq);
-    $dbtype = $seq->alphabet eq 'dna' ? 'nucl' : 'prot';
+    my $s = uc($seq->{SEQ});
+    my $letters = $s;
+    $letters =~ s/[-.?]//g;
+    my $nucleic = ($letters =~ tr/ATUGCNWSKM//);
+    $dbtype = !length($s) || (length($letters) && $letters !~ /[EFIJLOPQXZU]/ && $nucleic / length($letters) > 0.7)
+            ? 'nucl' : 'prot';
     $dbtype eq 'nucl' ? $s =~ s/[^AGTC]/N/g : $s =~ s/[^A-Z]/X/g ;
     push @$list, {
       ID   => $id,
       ACC  => '',
-      DESC => $seq->desc,
+      DESC => $seq->{DESC},
       SEQ  => $s,
       TYPE => $dbtype,
-    }
-  }
+    };
+  });
   msg("load_fasta: read", scalar(@$list), "$dbtype sequences");
   return $list;
 }
@@ -792,7 +822,7 @@ sub save_fasta {
   my($fasta, $seq) = @_;
   msg("save_fasta: $fasta");
   my %seen;
-  my $out = Bio::SeqIO->new(-file=>">$fasta", -format=>'fasta');
+  open my $out, '>', $fasta or err("Can't write FASTA file: $fasta: $!");
   for my $s (@$seq) {
     $seen{$s->{ID}}++;
     my $freq = $seen{$s->{ID}};
@@ -800,15 +830,17 @@ sub save_fasta {
 #    print Dumper($s);
     my $ABX = defined($s->{ABX}) ? join($ABX_SEP, sort @{$s->{ABX}}) : '';
     $ABX =~ s/\s+/_/g; # remove spaces!
-    my $obj = Bio::Seq->new(
-      -id   => join('~~~', $db, $s->{ID}, $s->{ACC}, $ABX),
-      -desc => ($s->{DESC} || $s->{ID}),
-      -seq  => $s->{SEQ},
-    );
-#    $obj->desc( hash_encode($s) );
-    $out->write_seq($obj);
+    my $id = join('~~~', $db, $s->{ID}, $s->{ACC}, $ABX);
+    my $desc = $s->{DESC} || $s->{ID};
+    print $out ">$id $desc\n" or err("Can't write FASTA file: $fasta: $!");
+    my $sequence = $s->{SEQ};
+    while (length $sequence) {
+      print $out substr($sequence, 0, 60, ''), "\n"
+        or err("Can't write FASTA file: $fasta: $!");
+    }
 #    $seen{ $s->{ID} }++;
   }
+  close $out or err("Can't close FASTA file: $fasta: $!");
   msg("save_fasta: wrote", scalar(@$seq), "sequences");
 }
 
