@@ -45,32 +45,13 @@ Found 3 genes in 6159.fna
 
 ## Installation
 
-### Bioconda
-If you use [Conda](https://conda.io/docs/install/quick.html) 
-follow the instructions to add the [Bioconda channel](https://bioconda.github.io/):
+Please install using
+[Cconda](https://bioconda.github.io/):
 ```
 conda install -c conda-forge -c bioconda abricate
 abricate --check
 abricate --list
 ```
-
-### Source
-If you install from source, Abricate has the following package dependencies:
-* `any2fasta` for sequence file format conversion
-* BLAST+ >2.7.0 for `blastn`, `makeblastdb`, `blastdbcmd`
-* Perl modules: `LWP::Simple`, `Bio::Perl`, `JSON`, `Path::Tiny`
-* `git`, `unzip`, `gzip` for updating databases
-
-Most of these are easy to install on an Ubuntu-based system:
-```
-sudo apt-get install bioperl ncbi-blast+ gzip unzip git \
-  libjson-perl libtext-csv-perl libpath-tiny-perl liblwp-protocol-https-perl libwww-perl
-git clone https://github.com/tseemann/abricate.git
-./abricate/bin/abricate --check
-./abricate/bin/abricate --setupdb
-./abricate/bin/abricate ./abricate/test/assembly.fa
-```
-
 ## Input
 
 Abricate takes any sequence file that `any2fasta` can convert to FASTA files (eg. Genbank,
