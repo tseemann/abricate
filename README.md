@@ -46,7 +46,7 @@ Found 3 genes in 6159.fna
 ## Installation
 
 Please install using
-[Cconda](https://bioconda.github.io/):
+[Conda](https://bioconda.github.io/):
 ```
 conda install -c conda-forge -c bioconda abricate
 abricate --check
