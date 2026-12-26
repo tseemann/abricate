@@ -6,6 +6,7 @@
 ![Don't judge me](https://img.shields.io/badge/Language-Perl_5-steelblue.svg)
 
 # ABRicate
+<img src="abricate-logo.jpg" alt="Abricate logo" width="256" align="right" />
 
 Mass screening of contigs for antimicrobial resistance or virulence genes.
 It comes bundled with multiple databases: 
