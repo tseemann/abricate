@@ -500,7 +500,7 @@ sub usage {
   $exitcode ||= 0;
   select STDERR if $exitcode; # write to STDERR if exitcode is error
 
-  print "SYNOPSIS\n  Find and collate amplicons in assembled contigs\n";
+  print "SYNOPSIS\n  Mass screening of contigs for antimicrobial resistance or virulence genes\n";
   print "AUTHOR\n  $AUTHOR ($TWITTER)\n";
   print "USAGE\n";
   print "  % $EXE --list\n";
