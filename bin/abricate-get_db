@@ -30,6 +30,7 @@ my %DATABASE = (
 #  'ncbibetalactamase' => \&get_ncbibetalactamase,
   'ncbi'              => \&get_ncbi,
   'vfdb'              => \&get_vfdb,
+  'virulencefinder'   => \&get_virulencefinder,  # https://bitbucket.org/genomicepidemiology/virulencefinder_db
   'ecoli_vf'          => \&get_ecoli_vf,  # https://github.com/phac-nml/ecoli_vf
   'upec_expec_vf'     => \&get_upec_expec_vf,  # https://raw.githubusercontent.com/FordeGenomics/ST167_Code/refs/heads/main/UPEC-ExPEC_VF/
   'ecoh'              => \&get_ecoh,
@@ -203,6 +204,73 @@ sub get_resfinder {
     push @{$seq->{ABX}},  @{$anno{$id}{ABX}} if $anno{$id}{ABX};;
   }
   
+  return \@seq;
+}
+
+#..............................................................................
+sub get_virulencefinder {
+  my $name = "virulencefinder_db";
+  my $url = "https://bitbucket.org/genomicepidemiology/$name.git";
+
+  if (-r $name and not $force) {
+    msg("Won't overwrite existing $name (use --force)");
+  }
+  else {
+    msg("Nuking existing folder: $name");
+    remove_tree("./$name");
+    msg("Cloning $url to $name");
+    system("git clone --quiet $url $name");
+  }
+
+  # <notes.txt>
+  # astA:  Heat-stable enterotoxin EAST-1:
+  # aslA:  Acyltransferase:
+  my %anno;
+  for my $line (path("$name/notes.txt")->lines({ chomp => 1 })) {
+    next if $line =~ m/^\s*#/ or $line !~ m/:/;
+    my($gene, $desc) = split m/:/, $line, 3;
+    $gene = trim_spaces($gene);
+    $desc = trim_spaces($desc // '');
+    next unless $gene && $desc;
+    $anno{$gene} = $desc;
+    $anno{lc($gene)} ||= $desc;
+  }
+  msg("get_virulencefinder: $name/notes.txt", scalar(keys %anno), "annotations");
+
+  my @seq;
+  for my $fasta (sort glob("$name/*.fsa")) {
+    push @seq, @{ load_fasta($fasta) };
+  }
+
+  # >aur:1:BA000018.3
+  # >stx1:1:M24352:1
+  # >estb-STb2:NEMH01000033
+  # >agg5A:13:ESBL:2014:0082
+  for my $seq (@seq) {
+    my @x = split m/:/, $seq->{ID};
+    my($id, $acc);
+    if (@x == 2) {
+      ($id, $acc) = @x;
+      $seq->{ID} = $id;
+    }
+    elsif (@x == 4 && $x[3] eq $x[1]) {
+      ($id, my $copy, $acc) = @x[0, 1, 2];
+      $seq->{ID} = "${id}_${copy}";
+    }
+    elsif (@x >= 3) {
+      $id = $x[0];
+      my $copy = $x[1];
+      $acc = join(':', @x[2 .. $#x]);
+      $seq->{ID} = "${id}_${copy}";
+    }
+    else {
+      $id = $seq->{ID};
+      $acc = '';
+    }
+    $seq->{ACC}  = $acc;
+    $seq->{DESC} = $anno{$id} || $anno{lc($id)} || $id;
+  }
+
   return \@seq;
 }
 
