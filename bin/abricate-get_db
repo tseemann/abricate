@@ -626,7 +626,7 @@ sub get_vfdb {
     $s->{ID} =~ m/^(\w+)\(\w+\|(\w+)(\.\d+)?\)$/; #
     #$s->{ID} =~ m/^(\w+)\(\w+\|(\w+)\)$/;
     $s->{ACC} = $2 if $2;
-    if ($s->{DESC} =~ m/^\((.*?)\)/) {
+    if ($s->{DESC} =~ s/^\((.*?)\)\s*//) {
       my $gene = trim_spaces($1);
       $gene =~ s/\s+gene$//i;
       $s->{ID} = $gene if $gene;
