@@ -72,7 +72,7 @@ my $logfile = "$tmpdir/makeblastdb.log";
 my $ec = system("makeblastdb -in '$dir/sequences' -title '$db' -dbtype nucl -hash_index -logfile $logfile");
 if ($ec != 0) {
   system("tail '$logfile'");
-  err("Error with makign BLAST database. See $logfile");
+  err("Error with making BLAST database. See $logfile");
 }
 #msg("Run 'abricate --setupdb' to format the database");
 
@@ -605,7 +605,7 @@ sub get_ecoh {
   # [clusterID]__[gene]__[allele]__[seqID] [other stuff]
   # >1__fliC__fliC-H1__1 AB028471.1;flagellin;H1
   # >8__wzx__wzx-O41__246 AB811617.1;O antigen flippase;O41
-  # >9__wzy__wzy-OgN31__597 LC125932.1;O antigen polyermase;OgN31
+  # >9__wzy__wzy-OgN31__597 LC125932.1;O antigen polymerase;OgN31
   my $seqs = load_fasta($fasta);
 
   for my $s (@$seqs) {
@@ -626,7 +626,7 @@ sub get_upec_expec_vf {
 
   my $t = load_tabular($tsv, 'Gene name');
   #print Dumper($t);
-  # >tinyamr~~~GENE_ID~~~GENE_ACC~~RESISTANCES description
+  # >tinyamr~~~GENE_ID~~~GENE_ACC~~~RESISTANCES description
 
   my $seqs = [];
   for my $gene (keys %$t) {
@@ -858,7 +858,7 @@ sub usage {
   $exitcode ||= 0;
   select STDERR if $exitcode; # write to STDERR if exitcode is error
   
-  print "SYNOPIS\n  Download databases for abricate to use\n";
+  print "SYNOPSIS\n  Download databases for abricate to use\n";
   print "USAGE\n  $EXE [options] --db DATABASE\n";
   print "OPTIONS\n";
   foreach (@Options) {

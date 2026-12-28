@@ -83,11 +83,11 @@ assembly.gbk.bz2
 
 It does not accept raw FASTQ reads; please use
 [Ariba](https://github.com/sanger-pathogens/ariba) or
-[SRTS2](https://github.com/katholt/srst2) for that.
+[SRST2](https://github.com/katholt/srst2) for that.
 
 ## Output
 
-Abricate produces a tap-separated output file with the following columns:
+Abricate produces a tab-separated output file with the following columns:
 
 Column | Example | Description
 -------|---------|------------
@@ -98,8 +98,8 @@ END | `24117` | End coordinate
 STRAND | `+` | Strand + or -
 GENE | `tet(M)` | AMR gene name
 COVERAGE | `1-1920/1920` | What proportion of the gene is in our sequence
-COVERAGE_MAP | `===============` | A visual represenation of the hit. `=`=aligned, `.`=unaligned, `/`=has_gaps
-GAPS | `1/4` | Openings / gaps in subject and query - possible psuedogene?
+COVERAGE_MAP | `===============` | A visual representation of the hit. `=`=aligned, `.`=unaligned, `/`=has_gaps
+GAPS | `1/4` | Openings / gaps in subject and query - possible pseudogene?
 %COVERAGE | `100.00%` | Proportion of gene covered
 %IDENTITY | `99.95%` | Proportion of exact nucleotide matches in the covered part
 DATABASE | `ncbi` | The database this sequence comes from
@@ -132,7 +132,7 @@ ABRicate comes with some pre-downloaded databases:
 * [UPEC/ExPEC VF DB](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
 
 You can check what you have installed with the `--list` command.
-This lists the available databases in TSV (or CSV with `--csv`) and three
+This lists the available databases in TSV (or CSV with `--csv`) and four
 columns:
 ```
 % abricate --list
@@ -169,7 +169,7 @@ You can choose a different database using the `--db` option:
 ## Combining reports across samples
 
 ABRicate can combine results into a simple matrix of gene presence/absence.
-An absent gene is denoted `.` and a present gene is represented by its '%COVERAGE`.
+An absent gene is denoted `.` and a present gene is represented by its `%COVERAGE`.
 This can be individual abricate reports, or a combined one.
 
 ```
@@ -189,7 +189,7 @@ Or if you ran everything in a single report, it will work too.
 % abricate *.fna > results.tab
 % abricate --summary results.tab > summary.tab
 ```
-If you want to use `%IDENITY` instead of 
+If you want to use `%IDENTITY` instead of 
 `%COVERAGE` you can invoke the `--identity` flag.
 
 
@@ -217,7 +217,7 @@ and `DESC` can be any textual description.
 % mkdir tinyamr
 % cp /path/to/tinyamr.fa sequences
 % head -n 1 sequences
->tinyamr~~~GENE_ID~~~GENE_ACC~~RESISTANCES some description here
+>tinyamr~~~GENE_ID~~~GENE_ACC~~~RESISTANCES some description here
 % abricate --setupdb
 % # or just do this: makeblastdb -in sequences -title tinyamr -dbtype nucl -hash_index
 
@@ -232,7 +232,7 @@ tinyamr   173        nucl    2019-Aug-28
 
 The name "ABRicate" was chosen as the first 3 letters are a common acronym
 for "Anti-Biotic Resistance". It also has the form of an English _verb_, 
-which suggests the tool actual taking "action" against the problem of antibiotic resistance.
+which suggests the tool actually taking "action" against the problem of antibiotic resistance.
 It is also relatively unique in [Google](https://www.google.com.au/search?q=abricate),
 and is unlikely to receive an infamous [JABBA Award](http://www.acgt.me/blog/2014/12/1/time-for-a-new-jabba-award-for-just-another-bogus-bioinformatics-acronym).
 
@@ -246,11 +246,11 @@ the appropriate database you used with `--db`
 * CARD - [doi:10.1093/nar/gkac920](https://pubmed.ncbi.nlm.nih.gov/36263822/)
 * Resfinder - [doi:10.1093/jac/dkaa345](https://pubmed.ncbi.nlm.nih.gov/32780112/)
 * ARG-ANNOT - [doi:10.1128/AAC.01310-13](https://www.ncbi.nlm.nih.gov/pubmed/24145532)
-* VFDBu - [doi:10.1093/nar/gkv1239](https://www.ncbi.nlm.nih.gov/pubmed/26578559)
+* VFDB - [doi:10.1093/nar/gkv1239](https://www.ncbi.nlm.nih.gov/pubmed/26578559)
 * PlasmidFinder - [doi:10.1128/AAC.02412-14](https://www.ncbi.nlm.nih.gov/pubmed/24777092)
 * EcOH - [doi:10.1099/mgen.0.000064](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5343136/)
 * MEGARES 3.00 - [doi:10.1093/nar/gkac1047](https://pubmed.ncbi.nlm.nih.gov/36382407/)
-* UPEC/ExPEC VF DB -[Forde Lab github](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
+* UPEC/ExPEC VF DB - [Forde Lab GitHub](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
 
 ## Issues
 

@@ -31,7 +31,7 @@ setup () {
   run ! $exe --semmelweiss
   [[ "$output" =~ "Unknown" ]]
 }
-@test "Set up  databases" {
+@test "Set up databases" {
   run $exe --setupdb
 }
 @test "List databases" {
@@ -59,7 +59,7 @@ setup () {
   [[ "$output" =~ "FOSFOMYCIN" ]]
 }
 @test "BZIP2 compressed" {
-  run -0 $exe -q assembly.fa.gz
+  run -0 $exe -q assembly.fa.bz2
   [[ "${lines[0]}" =~ "SEQUENCE" ]]
   [[ "$output" =~ "blaZ" ]]
   [[ "$output" =~ "FOSFOMYCIN" ]]

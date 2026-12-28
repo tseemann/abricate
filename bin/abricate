@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.4.0";
+my $VERSION = "1.4.1";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -63,7 +63,7 @@ $threads >= 1 or err("Invalid --threads option, must be 1 or higher");
 ($mincov >= 0 and $mincov <= 100) or err("--mincov must be between 0 and 100");
 $OUTSEP = ',' if $csv;  # default is tab
 
-$OUTFMT{$outfmt} or err("Invalid --outfmt '$outfmt' (need: @OUTFMT");
+$OUTFMT{$outfmt} or err("Invalid --outfmt '$outfmt' (need: @OUTFMT)");
 
 if ($fofn) {
   -r $fofn or err("Could not open --fofn '$fofn'");
@@ -230,7 +230,7 @@ sub motd {
     "found a bug in $EXE? Post it at $URL/issues.",
     "have a suggestion for $EXE? Tell me at $URL/issues",
     "the $EXE manual is at $URL/blob/master/README.md",
-    "did you know? $EXE was named after 'A'nti 'B'acterial 'R'esistiance",
+    "did you know? $EXE was named after 'A'nti 'B'acterial 'R'esistance",
   );
   srand( (localtime)[0] ); # seed
   return $motd[ int(rand(scalar(@motd))) ] ;
