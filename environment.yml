@@ -11,6 +11,10 @@ dependencies:
   - blast >=2.7
   - any2fasta
   - unzip
+  - gzip
+  - bzip2
+  - curl
+  - git
   - zlib
   - make
   - bats-core
