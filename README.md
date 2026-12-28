@@ -229,6 +229,16 @@ tinyamr   173        nucl    2019-Aug-28
 % abricate --db tinyamr screen_this.fasta
 ```
 
+## Testing
+
+ABRicate includes a [BATS](https://github.com/bats-core/bats-core) test suite in `test/test.sh`.
+With `bats-core` and ABRicate's dependencies installed (e.g. via `conda env create -f environment.yml`), run:
+```
+% bats test/test.sh
+# or
+% make -C test
+```
+
 ## Etymology
 
 The name "ABRicate" was chosen as the first 3 letters are a common acronym
