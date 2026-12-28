@@ -39,6 +39,7 @@ setup () {
   [[ "$output" =~ "ncbi" ]]
   [[ "$output" =~ "card" ]]
   [[ "$output" =~ "virulencefinder" ]]
+  [[ "$output" =~ "cryptogenotyper" ]]
 }
 
 @test "FASTA input" {
@@ -117,4 +118,8 @@ setup () {
   [[ "${lines[0]}" =~ $'#FILE\tNUM_FOUND\t' ]]
   [[ "${lines[0]}" =~ "blaZ" ]]
   [[ "${lines[1]}" =~ "100.00" ]]
+}
+@test "CryptoGenotyper DB" {
+  run -0 $exe -q --db cryptogenotyper assembly.fa
+  [[ "${lines[0]}" =~ "SEQUENCE" ]]
 }

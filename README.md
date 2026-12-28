@@ -11,7 +11,7 @@
 Mass screening of contigs for antimicrobial resistance or virulence genes.
 It comes bundled with multiple databases: 
 NCBI, CARD, ARG-ANNOT, Resfinder, MEGARES, EcOH, PlasmidFinder, Ecoli_VF,
-VFDB, VICTORS, BacMet, UPEC/ExPEC VF, VirulenceFinder.
+VFDB, VICTORS, BacMet, UPEC/ExPEC VF, VirulenceFinder, CryptoGenotyper.
 
 ## Is this the right tool for me?
 
@@ -131,6 +131,7 @@ ABRicate comes with some pre-downloaded databases:
 * [BacMet](http://bacmet.biomedicine.gu.se)
 * [UPEC/ExPEC VF DB](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
 * [VirulenceFinder](https://bitbucket.org/genomicepidemiology/virulencefinder_db)
+* [CryptoGenotyper](https://github.com/phac-nml/CryptoGenotyper)
 
 You can check what you have installed with the `--list` command.
 This lists the available databases in TSV (or CSV with `--csv`) and four
@@ -263,6 +264,7 @@ the appropriate database you used with `--db`
 * MEGARES 3.00 - [doi:10.1093/nar/gkac1047](https://pubmed.ncbi.nlm.nih.gov/36382407/)
 * UPEC/ExPEC VF DB - [Forde Lab GitHub](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
 * VirulenceFinder - [doi:10.1128/JCM.01269-20](https://pubmed.ncbi.nlm.nih.gov/32669379/)
+* CryptoGenotyper - [doi:10.1016/j.fawpar.2021.e00115](https://doi.org/10.1016/j.fawpar.2021.e00115)
 
 ## Issues
 

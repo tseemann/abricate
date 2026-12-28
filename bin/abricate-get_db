@@ -36,6 +36,7 @@ my %DATABASE = (
   'ecoh'              => \&get_ecoh,
   'bacmet2'           => \&get_bacmet2,
   'victors'           => \&get_victors,
+  'cryptogenotyper'   => \&get_cryptogenotyper,  # https://github.com/phac-nml/CryptoGenotyper
 #  'serotypefinder'    => \&get_serotypefinder,
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
@@ -685,6 +686,47 @@ sub get_ecoh {
   }
 #  print Dumper($seqs);
   return $seqs;
+}
+
+#..............................................................................
+sub get_cryptogenotyper {
+  my $base = 'https://raw.githubusercontent.com/phac-nml/CryptoGenotyper/master/CryptoGenotyper/reference_database';
+  my $gp60_fa = 'gp60_ref.fa';
+  my $msr_fa  = 'msr_ref.fa';
+  download("$base/$gp60_fa", $gp60_fa);
+  download("$base/$msr_fa",  $msr_fa);
+
+  my @seq;
+
+  # >C.hominis|Ia(EU095263)
+  # >C.hominis|Ib|a(DQ665688)
+  for my $s (@{ load_fasta($gp60_fa) }) {
+    $s->{ID} =~ s/\s+$//;
+    if ($s->{ID} =~ m/^([^|]+)\|([^()]+)\(([^()]+)\)$/) {
+      my($species, $subtype, $acc) = ($1, $2, $3);
+      my $gene = $subtype;
+      $gene =~ s/\|/_/g;
+      $s->{ID}   = "gp60-$gene";
+      $s->{ACC}  = $acc;
+      $s->{DESC} = "$species gp60 subtype $subtype";
+    }
+    push @seq, $s;
+  }
+
+  # >C.fayeri|AF112570
+  # >C.andersoni(TypeA)|LC012013.1
+  for my $s (@{ load_fasta($msr_fa) }) {
+    $s->{ID} =~ s/\s+$//;
+    if ($s->{ID} =~ m/^([^|]+)\|([^|]+)$/) {
+      my($species, $acc) = ($1, $2);
+      $s->{ID}   = "18S-$species";
+      $s->{ACC}  = $acc;
+      $s->{DESC} = "$species 18S SSU rRNA";
+    }
+    push @seq, $s;
+  }
+
+  return \@seq;
 }
 
 #..............................................................................
