@@ -94,3 +94,8 @@ setup () {
 @test "Bad --threads" {
   run ! $exe --threads -666 assembly.fa
 }
+@test "Protein DB --minid filtering (bacmet2)" {
+  run -0 $exe -q --db bacmet2 --minid 80 assembly.fa
+  [[ "${lines[0]}" =~ "%IDENTITY" ]]
+  echo "$output" | awk -F'\t' 'NR>1 && $11+0 < 80 { exit 1 }'
+}

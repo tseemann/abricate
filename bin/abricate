@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.4.1";
+my $VERSION = "1.4.2";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -152,6 +152,7 @@ for my $file (@ARGV) {
     my %hit = (map { $BLAST_FIELDS[$_] => $x[$_] } 0 .. @BLAST_FIELDS-1); 
     ($hit{sstart}, $hit{send}) = ($hit{send}, $hit{sstart}) if $hit{sstrand} eq 'minus';
 
+    next unless $hit{pident} >= $minid;
     next if $seen{ join('~', @hit{qw(qseqid qstart qend)}) }++;
     
     my $pccov = 100 * ($hit{length}-$hit{gaps}) / $hit{slen};
@@ -474,8 +475,8 @@ sub setOptions {
     {OPT=>"csv!",  VAR=>\$csv, DESC=>"Output CSV instead of TSV"},
     {OPT=>"nopath!",  VAR=>\$nopath, DESC=>"Strip filename paths from FILE column"},
     "FILTERING",
-    {OPT=>"minid=f",  VAR=>\$minid, DEFAULT=>80, DESC=>"Minimum DNA %identity"},
-    {OPT=>"mincov=f",  VAR=>\$mincov, DEFAULT=>80, DESC=>"Minimum DNA %coverage"},
+    {OPT=>"minid=f",  VAR=>\$minid, DEFAULT=>80, DESC=>"Minimum %identity"},
+    {OPT=>"mincov=f",  VAR=>\$mincov, DEFAULT=>80, DESC=>"Minimum %coverage"},
     "MODE",
     {OPT=>"summary!",  VAR=>\$summary, DESC=>"Summarize multiple reports into a table"},
     {OPT=>"identity!",  VAR=>\$identity, DESC=>"Use %IDENTITY instead of %COVERAGE in summary table"},
