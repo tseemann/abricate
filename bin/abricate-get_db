@@ -611,8 +611,13 @@ sub get_victors {
 
 #..............................................................................
 sub get_vfdb {
-  download('http://www.mgc.ac.cn/VFs/Down/VFDB_setA_nt.fas.gz', 'vfdb.fa.gz');
-  system("gzip -f -d -c vfdb.fa.gz > vfdb.fa");
+  my $url = 'https://www.mgc.ac.cn/VFs/Down/VFDB_setB_nt.fas.gz';
+  download($url, 'vfdb.fa.gz');
+  if (system("gzip -f -d -c vfdb.fa.gz > vfdb.fa") != 0) {
+    err("Failed to decompress vfdb.fa.gz (www.mgc.ac.cn may have returned a WAF/HTML page). "
+      . "Please download $url in a browser, save it to '$tmpdir/vfdb.fa.gz', "
+      . "and re-run '$EXE --db vfdb' without --force.");
+  }
   my $seqs = load_fasta("vfdb.fa");
 
   # >VFG000676(gb|AAD32411) (lef) anthrax toxin lethal factor precursor [Anthrax toxin (VF0142)] [Bacillus anthracis str. Sterne]
