@@ -626,8 +626,11 @@ sub get_vfdb {
     $s->{ID} =~ m/^(\w+)\(\w+\|(\w+)(\.\d+)?\)$/; #
     #$s->{ID} =~ m/^(\w+)\(\w+\|(\w+)\)$/;
     $s->{ACC} = $2 if $2;
-    $s->{DESC} =~ m/^\((.*?)\)/;
-    $s->{ID}  = $1 if $1;
+    if ($s->{DESC} =~ m/^\((.*?)\)/) {
+      my $gene = trim_spaces($1);
+      $gene =~ s/\s+gene$//i;
+      $s->{ID} = $gene if $gene;
+    }
 #    print STDERR Dumper($s); exit;
   }
 
@@ -913,11 +916,13 @@ sub save_fasta {
     my $freq = $seen{$s->{ID}};
     #wrn("seen $s->{ID} now $freq times") if $freq > 1;
 #    print Dumper($s);
+    my $ID  = trim_spaces($s->{ID}  // '');
+    my $ACC = trim_spaces($s->{ACC} // '');
     my $ABX = defined($s->{ABX}) ? join($ABX_SEP, sort @{$s->{ABX}}) : '';
-    $ABX =~ s/\s+/_/g; # remove spaces!
+    s/\s+/_/g for ($ID, $ACC, $ABX); # remove spaces!
     my $obj = Bio::Seq->new(
-      -id   => join('~~~', $db, $s->{ID}, $s->{ACC}, $ABX),
-      -desc => ($s->{DESC} || $s->{ID}),
+      -id   => join('~~~', $db, $ID, $ACC, $ABX),
+      -desc => ($s->{DESC} || $ID),
       -seq  => $s->{SEQ},
     );
 #    $obj->desc( hash_encode($s) );

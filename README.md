@@ -205,6 +205,21 @@ If you want to use `%IDENTITY` instead of
 % abricate-get_db --db ncbi
 ```
 
+### Manually updating VFDB
+
+Because `www.mgc.ac.cn` currently blocks automated downloads with a WAF/browser check, `abricate-get_db --db vfdb --force` may fail. To update VFDB manually:
+
+1. Download `VFDB_setB_nt.fas.gz` (the full nucleotide dataset) in a web browser from [VFDB Downloads](https://www.mgc.ac.cn/VFs/download.htm).
+2. Rename/move it to `vfdb/src/vfdb.fa.gz` inside your ABRicate `--datadir` (default `/path/to/abricate/db`):
+```
+% mkdir -p /path/to/abricate/db/vfdb/src
+% cp VFDB_setB_nt.fas.gz /path/to/abricate/db/vfdb/src/vfdb.fa.gz
+```
+3. Run `abricate-get_db` **without** `--force` so it reuses the downloaded file and rebuilds the database:
+```
+% abricate-get_db --db vfdb
+```
+
 ## Making your own database
 
 Let's say you want to make your own database called `tinyamr`. 
