@@ -99,3 +99,19 @@ setup () {
   [[ "${lines[0]}" =~ "%IDENTITY" ]]
   echo "$output" | awk -F'\t' 'NR>1 && $11+0 < 80 { exit 1 }'
 }
+@test "Summary --csv from default TSV report" {
+  local tmp="$BATS_TEST_TMPDIR/report.tab"
+  run -0 $exe -q assembly.fa
+  printf '%s\n' "$output" > "$tmp"
+  run -0 $exe --summary --csv "$tmp"
+  [[ "${lines[0]}" == "#FILE,NUM_FOUND,blaI_of_Z,blaR1,blaZ,dfrS1,fosB-Sepi" ]]
+  [[ "${lines[1]}" == "assembly.fa,5,100.00,100.00,100.00,100.00,100.00" ]]
+}
+@test "Summary TSV from --csv report" {
+  local tmp="$BATS_TEST_TMPDIR/report.csv"
+  run -0 $exe -q --csv assembly.fa
+  printf '%s\n' "$output" > "$tmp"
+  run -0 $exe --summary "$tmp"
+  [[ "${lines[0]}" == $'#FILE\tNUM_FOUND\tblaI_of_Z\tblaR1\tblaZ\tdfrS1\tfosB-Sepi' ]]
+  [[ "${lines[1]}" == $'assembly.fa\t5\t100.00\t100.00\t100.00\t100.00\t100.00' ]]
+}
