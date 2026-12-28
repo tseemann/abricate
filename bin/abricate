@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.5.1";
+my $VERSION = "1.5.2";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -290,9 +290,11 @@ sub summary_table {
     $data{$fname} = {} unless $dutch_mode;;
     msg("Parsing: $fname") if $debug;
     open my $fh, '<', $fname or err("Can't open '$fname' to summarize.");
+    my $insep;
     while (<$fh>) {
       chomp;
-      my @col = split m/$OUTSEP/;
+      $insep //= (m/\t/ ? "\t" : ",");
+      my @col = split m/$insep/;
       msg("### [$.] @col") if $debug;
       @hdr = @col if ! @hdr;  # first row we see will be header
       next if $col[0] =~ m/^#/;

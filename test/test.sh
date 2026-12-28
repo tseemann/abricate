@@ -106,3 +106,15 @@ setup () {
   run -0 $exe -q --db virulencefinder assembly.fa
   [[ "${lines[0]}" =~ "SEQUENCE" ]]
 }
+@test "Summary --csv on TSV input and TSV on CSV input" {
+  $exe -q assembly.fa > "$BATS_TEST_TMPDIR/report.tab"
+  $exe -q --csv assembly.fa > "$BATS_TEST_TMPDIR/report.csv"
+  run -0 $exe --summary --csv "$BATS_TEST_TMPDIR/report.tab"
+  [[ "${lines[0]}" =~ "#FILE,NUM_FOUND," ]]
+  [[ "${lines[0]}" =~ "blaZ" ]]
+  [[ "${lines[1]}" =~ "100.00" ]]
+  run -0 $exe --summary "$BATS_TEST_TMPDIR/report.csv"
+  [[ "${lines[0]}" =~ $'#FILE\tNUM_FOUND\t' ]]
+  [[ "${lines[0]}" =~ "blaZ" ]]
+  [[ "${lines[1]}" =~ "100.00" ]]
+}
