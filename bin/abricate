@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.5.0";
+my $VERSION = "1.5.1";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -150,7 +150,15 @@ for my $file (@ARGV) {
     @x == @BLAST_FIELDS or err("can not find sequence data in '$file'");
 
     my %hit = (map { $BLAST_FIELDS[$_] => $x[$_] } 0 .. @BLAST_FIELDS-1); 
-    ($hit{sstart}, $hit{send}) = ($hit{send}, $hit{sstart}) if $hit{sstrand} eq 'minus';
+    my $strand = '+';
+    if ($hit{sstrand} eq 'minus') {
+      ($hit{sstart}, $hit{send}) = ($hit{send}, $hit{sstart});
+      $strand = '-';
+    }
+    elsif ($hit{qstart} > $hit{qend}) {
+      ($hit{qstart}, $hit{qend}) = ($hit{qend}, $hit{qstart});
+      $strand = '-';
+    }
 
     next unless $hit{pident} >= $minid;
     next if $seen{ join('~', @hit{qw(qseqid qstart qend)}) }++;
@@ -181,7 +189,7 @@ for my $file (@ARGV) {
       $hit{qseqid}, 
       $hit{qstart}, 
       $hit{qend},
-      ($hit{sstrand} eq 'minus' ? '-' : '+'),
+      $strand,
       $gene,  #$hit{sseqid},
       $hit{sstart}.'-'.$hit{send}.'/'.$hit{slen}, 
       $minimap, 

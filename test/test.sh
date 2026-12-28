@@ -95,10 +95,12 @@ setup () {
 @test "Bad --threads" {
   run ! $exe --threads -666 assembly.fa
 }
-@test "Protein DB --minid filtering (bacmet2)" {
+@test "Protein DB --minid filtering and strand (bacmet2)" {
   run -0 $exe -q --db bacmet2 --minid 80 assembly.fa
   [[ "${lines[0]}" =~ "%IDENTITY" ]]
   echo "$output" | awk -F'\t' 'NR>1 && $11+0 < 80 { exit 1 }'
+  echo "$output" | awk -F'\t' 'NR>1 && $3+0 > $4+0 { exit 1 }'
+  echo "$output" | awk -F'\t' 'NR>1 && $5 == "-" { found=1 } END { exit !found }'
 }
 @test "VirulenceFinder DB" {
   run -0 $exe -q --db virulencefinder assembly.fa
