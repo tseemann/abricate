@@ -127,7 +127,7 @@ ABRicate comes with some pre-downloaded databases:
 * [PlasmidFinder](https://cge.cbs.dtu.dk/services/PlasmidFinder/)
 * [VFDB](http://www.mgc.ac.cn/VFs/)
 * [Ecoli_VF](https://github.com/phac-nml/ecoli_vf)
-* [VICTORS](http://phidias.us/victors/)
+* [VICTORS](https://phidias.us/victors/)
 * [BacMet](http://bacmet.biomedicine.gu.se)
 * [UPEC/ExPEC VF DB](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
 * [VirulenceFinder](https://bitbucket.org/genomicepidemiology/virulencefinder_db)
@@ -280,6 +280,7 @@ the appropriate database you used with `--db`
 * UPEC/ExPEC VF DB - [Forde Lab GitHub](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
 * VirulenceFinder - [doi:10.1128/JCM.01269-20](https://pubmed.ncbi.nlm.nih.gov/32669379/)
 * CryptoGenotyper - [doi:10.1016/j.fawpar.2021.e00115](https://doi.org/10.1016/j.fawpar.2021.e00115)
+* VICTORS - [doi:10.1093/nar/gky999](https://pubmed.ncbi.nlm.nih.gov/30365026/)
 
 ## Issues
 

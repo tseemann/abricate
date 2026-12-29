@@ -582,27 +582,32 @@ sub get_victors {
   # the PROT data is in .faa and has the protein ref and /product
 
   #>gi|115534241:2616-3152 Campylobacter jejuni plasmid pCJ01, complete sequence
-  download('http://phidias.us/victors/downloads/gen_downloads.php', 'victors.ffn');
+  download('https://phidias.us/victors/downloads/gen_downloads.php', 'victors.ffn');
 
   #>gi|115534244|ref|YP_783826.1| hypothetical protein pCJ01p4 [Campylobacter jejuni]
-  download('http://phidias.us/victors/downloads/gen_downloads_protein.php', 'victors.faa');
+  download('https://phidias.us/victors/downloads/gen_downloads_protein.php', 'victors.faa');
 
   my %gi;
-  open my $FAA, '<', 'victors.faa';
+  open my $FAA, '<', 'victors.faa' or err("Can't open victors.faa: $!");
   while (<$FAA>) {
     #>gi|115534244|ref|YP_783826.1| hypothetical protein pCJ01p4 [Campylobacter jejuni]
     next unless m"^>gi.(\d+).ref.([^|]+). ([^[]+)";
     $gi{$1}{ACC} = $2;
-    $gi{$1}{DESC} = $3;
+    $gi{$1}{DESC} = trim_spaces($3);
   }
 
   my $seqs = load_fasta("victors.ffn");
 
   for my $s (@$seqs) {
     #>gi|115534241:2616-3152 Campylobacter jejuni plasmid pCJ01, complete sequence
-    $s->{ID} =~ m/gi.(\d+):(\d+)-(\d+)/;
-    $s->{ACC} = $gi{$1}{ACC} || "gi|$1:$2-$3";
-    $s->{DESC} =~ $gi{$1}{DESC} || 'hypothetical protein';
+    if ($s->{ID} =~ m/gi\|(\d+):(c?\d+-\d+)/) {
+      $s->{ACC}  = $gi{$1}{ACC}  || "gi|$1:$2";
+      $s->{DESC} = $gi{$1}{DESC} || $s->{DESC} || 'hypothetical protein';
+    }
+    else {
+      $s->{ACC}  = $s->{ID};
+      $s->{DESC} ||= 'hypothetical protein';
+    }
   }
 #  print Dumper($seqs); exit;
 
