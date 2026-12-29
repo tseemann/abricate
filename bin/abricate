@@ -62,9 +62,9 @@ my @REQUIRE = qw(blastn blastx makeblastdb blastdbcmd any2fasta gzip unzip);
 $threads >= 1 or err("Invalid --threads option, must be 1 or higher");
 ($minid > 0 and $minid <= 100) or err("--minid must be between 1 and 100");
 ($mincov >= 0 and $mincov <= 100) or err("--mincov must be between 0 and 100");
-$OUTSEP = ',' if $csv;  # default is tab
-
+$outfmt = 'csv' if $csv;
 $OUTFMT{$outfmt} or err("Invalid --outfmt '$outfmt' (need: @OUTFMT)");
+$OUTSEP = ',' if $outfmt eq 'csv';  # default is tab
 
 my @fofn_samples;
 if ($fofn) {
@@ -88,6 +88,7 @@ if ($identity) {
 }
 
 if ($summary) {
+  $outfmt eq 'tsv' || $outfmt eq 'csv' or err("--summary only supports --outfmt tsv or csv");
   @ARGV >= 1 or err("--summary needs >=1 abricate output files");
   summary_table( \@fofn_samples, @ARGV );
   exit;
@@ -149,7 +150,14 @@ msg("Using", $dbinfo->{DBTYPE}, "database $db: ", $dbinfo->{SEQUENCES}, "sequenc
 
 # output format
 my $format = "6 @BLAST_FIELDS";
-print line(@COLUMNS) unless $noheader;
+if ($outfmt eq 'tsv' || $outfmt eq 'csv') {
+  print line(@COLUMNS) unless $noheader;
+}
+elsif ($outfmt eq 'gff') {
+  print "##gff-version 3\n" unless $noheader;
+}
+my @all_json;
+my $gff_id = 0;
 
 FILE:
 for my $file (@ARGV) {
@@ -225,16 +233,27 @@ for my $file (@ARGV) {
 
     my $minimap = minimap( @hit{qw(sstart send slen gapopen)}, \@stops );
 #    $minimap .= '!-'.$hit{gaps} if $hit{gaps} > 0;
+    my $fname_out = $nopath ? basename($file) : $file;
     push @cand, {
+      file     => $fname_out,
       qseqid   => $hit{qseqid},
       qstart   => $hit{qstart},
       qend     => $hit{qend},
-      bitscore => $hit{bitscore},
+      strand   => $strand,
+      gene     => $gene,
+      coverage => $hit{sstart}.'-'.$hit{send}.'/'.$hit{slen},
+      minimap  => $minimap,
+      gaps     => $hit{gapopen}.'/'.$hit{gaps},
       pccov    => $pccov,
       pident   => $hit{pident},
-      gene     => $gene,
+      database => $database,
+      acc      => $acc,
+      product  => $product,
+      abx      => ($abx // ''),
+      evalue   => $hit{evalue},
+      bitscore => $hit{bitscore},
       row      => [
-        $nopath ? basename($file) : $file ,
+        $fname_out,
         $hit{qseqid}, 
         $hit{qstart}, 
         $hit{qend},
@@ -280,23 +299,105 @@ for my $file (@ARGV) {
     }
     next if $dominated;
     push @{ $kept{$c->{qseqid}} }, $c;
-    push @hit, $c->{row};
+    push @hit, $c;
   }
 
   msg("Found", scalar(@hit), "genes in $file");
 
-  # Sort hits
-  #0    1   2     3   4    5
-  #FILE CHR START END GENE COVERAGE COVERAGE_MAP GAPS %COVERAGE %IDENTITY DATABASE ACCESSION
-#  @hit = sort { $a->[4] cmp $b->[4] || $b->[8] <=> $a->[8] } @hit;
-  @hit = sort { $a->[1] cmp $b->[1] || $a->[2] <=> $b->[2] } @hit;
+  # Sort hits by sequence and start coordinate
+  @hit = sort { $a->{qseqid} cmp $b->{qseqid} || $a->{qstart} <=> $b->{qstart} } @hit;
 
   # results to stdout
-  print line(@$_) for @hit;
+  if ($outfmt eq 'tsv' || $outfmt eq 'csv') {
+    print line(@{$_->{row}}) for @hit;
+  }
+  elsif ($outfmt eq 'bed') {
+    for my $h (@hit) {
+      print join("\t",
+        $h->{qseqid},
+        $h->{qstart} - 1,
+        $h->{qend},
+        $h->{gene},
+        sprintf("%.0f", $h->{pident}),
+        $h->{strand},
+      ), "\n";
+    }
+  }
+  elsif ($outfmt eq 'gff') {
+    my $id_prefix = gff_escape(basename($file));
+    for my $h (@hit) {
+      $gff_id++;
+      my @attr = (
+        "ID=${id_prefix}_$gff_id",
+        "Name=" . gff_escape($h->{gene}),
+        "database=" . gff_escape($h->{database}),
+        "coverage=" . sprintf("%.2f", $h->{pccov}),
+        "identity=" . sprintf("%.2f", $h->{pident}),
+      );
+      push @attr, "accession="  . gff_escape($h->{acc})     if length($h->{acc});
+      push @attr, "product="    . gff_escape($h->{product}) if length($h->{product});
+      push @attr, "resistance=" . gff_escape($h->{abx})     if length($h->{abx});
+      if ($scores) {
+        push @attr, "evalue="   . $h->{evalue};
+        push @attr, "bitscore=" . $h->{bitscore};
+      }
+      print join("\t",
+        $h->{qseqid},
+        "$EXE:$VERSION",
+        'region',
+        $h->{qstart},
+        $h->{qend},
+        $h->{evalue},
+        $h->{strand},
+        '.',
+        join(';', @attr),
+      ), "\n";
+    }
+  }
+  elsif ($outfmt eq 'json') {
+    for my $h (@hit) {
+      my %rec = (
+        FILE         => $h->{file},
+        SEQUENCE     => $h->{qseqid},
+        START        => 0 + $h->{qstart},
+        END          => 0 + $h->{qend},
+        STRAND       => $h->{strand},
+        GENE         => $h->{gene},
+        COVERAGE     => $h->{coverage},
+        COVERAGE_MAP => $h->{minimap},
+        GAPS         => $h->{gaps},
+        '%COVERAGE'  => 0 + sprintf("%.2f", $h->{pccov}),
+        '%IDENTITY'  => 0 + sprintf("%.2f", $h->{pident}),
+        DATABASE     => $h->{database},
+        ACCESSION    => $h->{acc},
+        PRODUCT      => $h->{product},
+        RESISTANCE   => $h->{abx},
+      );
+      if ($scores) {
+        $rec{EVALUE}   = $h->{evalue};
+        $rec{BITSCORE} = 0 + $h->{bitscore};
+      }
+      push @all_json, \%rec;
+    }
+  }
 
   # Inspiration
   msg( "Tip:", motd() ); # 'message of the day'
   msg("Done.");
+}
+
+if ($outfmt eq 'json') {
+  require JSON;
+  print JSON->new->utf8->pretty->canonical->encode(\@all_json);
+}
+
+#----------------------------------------------------------------------
+
+sub gff_escape {
+  my($s) = @_;
+  $s //= '';
+  $s =~ s/([%;=&,\t\r\n])/sprintf("%%%02X", ord($1))/ge;
+  return $s;
 }
 
 
@@ -601,7 +702,6 @@ sub setOptions {
     {OPT=>"db=s",  VAR=>\$db, DEFAULT=>"ncbi", DESC=>"Database to use"},
     {OPT=>"db-fasta=s",  VAR=>\$db_fasta, DEFAULT=>'', DESC=>"Custom FASTA file to use as temporary BLAST database"},
     "OUTPUT",
-    # not implemented yet
     {OPT=>"outfmt=s",  VAR=>\$outfmt, DEFAULT=>$OUTFMT[0], DESC=>"Output format: @OUTFMT"},
     {OPT=>"noheader!",  VAR=>\$noheader, DESC=>"Suppress column header row"},
     {OPT=>"csv!",  VAR=>\$csv, DESC=>"Output CSV instead of TSV"},

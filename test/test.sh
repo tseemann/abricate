@@ -184,3 +184,20 @@ setup () {
   # mutually exclusive with --db
   run ! $exe -q --db ncbi --db-fasta "$BATS_TEST_TMPDIR/custom_nucl.fa" assembly.fa
 }
+@test "Option --outfmt bed, gff, json, csv (#187)" {
+  run -0 $exe -q --outfmt bed assembly.fa
+  [[ "${lines[0]}" =~ $'LGJG01000038\t62415\t62796\tblaI_of_Z\t' ]]
+  echo "$output" | awk -F'\t' 'NF != 6 { exit 1 }'
+  run -0 $exe -q --outfmt gff assembly.fa
+  [[ "${lines[0]}" == "##gff-version 3" ]]
+  [[ "$output" =~ "abricate:" ]]
+  [[ "$output" =~ $'\tregion\t' ]]
+  [[ "$output" =~ "ID=assembly.fa_1" ]]
+  [[ "$output" =~ "Name=blaZ" ]]
+  echo "$output" | awk -F'\t' 'NR>1 && NF != 9 { exit 1 }'
+  run -0 $exe -q --outfmt json assembly.fa
+  [[ "$output" =~ '"GENE"' ]]
+  [[ "$output" =~ '"blaZ"' ]]
+  run -0 $exe -q --outfmt csv assembly.fa
+  [[ "${lines[0]}" =~ "SEQUENCE,START,END" ]]
+}
