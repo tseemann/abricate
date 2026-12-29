@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.6.5";
+my $VERSION = "1.7.0";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -26,7 +26,7 @@ my %OUTFMT = (map { $_=>1 } @OUTFMT);
 
 my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $check,
              $datadir, $db, $minid, $mincov, $threads,
-             $noheader, $csv, $nopath, $fofn, $outfmt);
+             $noheader, $csv, $nopath, $scores, $fofn, $outfmt);
 setOptions();
 
 #..............................................................................
@@ -43,7 +43,7 @@ my $CULL = 1;   # BLAST -culling_limit
 my @BLAST_FIELDS = qw(
   qseqid qstart qend qlen
   sseqid sstart send slen sstrand
-  evalue length pident gaps gapopen
+  evalue bitscore length pident gaps gapopen
   stitle qseq
 );
 
@@ -51,6 +51,7 @@ my @COLUMNS = qw(
  FILE SEQUENCE START END STRAND GENE COVERAGE COVERAGE_MAP GAPS
  %COVERAGE %IDENTITY DATABASE ACCESSION PRODUCT RESISTANCE
 );
+push @COLUMNS, qw(EVALUE BITSCORE) if $scores;
 $COLUMNS[0] = '#'.$COLUMNS[0];
 
 my @REQUIRE = qw(blastn blastx makeblastdb blastdbcmd any2fasta gzip unzip);
@@ -210,6 +211,7 @@ for my $file (@ARGV) {
       $acc,
       $product,
       $abx,
+      ($scores ? ($hit{evalue}, $hit{bitscore}) : ()),
     ];
   }
   close BLAST;
@@ -502,6 +504,7 @@ sub setOptions {
     {OPT=>"noheader!",  VAR=>\$noheader, DESC=>"Suppress column header row"},
     {OPT=>"csv!",  VAR=>\$csv, DESC=>"Output CSV instead of TSV"},
     {OPT=>"nopath!",  VAR=>\$nopath, DESC=>"Strip filename paths from FILE column"},
+    {OPT=>"scores!",  VAR=>\$scores, DESC=>"Append EVALUE and BITSCORE columns to output"},
     "FILTERING",
     {OPT=>"minid=f",  VAR=>\$minid, DEFAULT=>80, DESC=>"Minimum %identity"},
     {OPT=>"mincov=f",  VAR=>\$mincov, DEFAULT=>80, DESC=>"Minimum %coverage"},

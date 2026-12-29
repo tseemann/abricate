@@ -129,3 +129,10 @@ setup () {
   [[ "$output" =~ "sh-fabI-BAC0754" ]]
   [[ "$output" =~ "=======*=======" ]]
 }
+@test "Option --scores" {
+  run -0 $exe -q --scores assembly.fa
+  [[ "${lines[0]}" =~ $'RESISTANCE\tEVALUE\tBITSCORE' ]]
+  echo "$output" | awk -F'\t' 'NR>1 && NF != 17 { exit 1 }'
+  run -0 $exe -q assembly.fa
+  [[ ! "${lines[0]}" =~ "BITSCORE" ]]
+}

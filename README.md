@@ -107,6 +107,8 @@ ACCESSION | `NC_009632:49744-50476` | The genomic source of the sequence
 PRODUCT | `aminoglycoside O-phosphotransferase APH(3')-IIIa` | Gene product (if available)
 RESISTANCE | `TETRACYCLINE;FUSIDIC_ACID` | putative antibiotic resistance phenotype, `;`-separated
 
+If you pass `--scores`, two additional columns (`EVALUE` and `BITSCORE`) from BLAST are appended to the output.
+
 ## Caveats
 
 * Does not find mutational resistance, only acquired genes.
