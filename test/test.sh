@@ -171,3 +171,16 @@ setup () {
   [[ "$output" =~ "blaZ" ]]
   [[ "$output" =~ "blaR1" ]]
 }
+@test "Option --db-fasta nucl, prot, and --db exclusion (#235)" {
+  # nucleotide custom FASTA
+  perl -0777 -ne 'if (/(>ncbi~~~blaZ~~~[^\n]*\n[^>]+)/) { print $1; last }' ../db/ncbi/sequences > "$BATS_TEST_TMPDIR/custom_nucl.fa"
+  run -0 $exe -q --db-fasta "$BATS_TEST_TMPDIR/custom_nucl.fa" assembly.fa
+  [[ "$output" =~ "blaZ" ]]
+  # protein custom FASTA (auto-detected as prot / blastx)
+  perl -0777 -ne 'if (/(>bacmet2~~~sh-fabI-BAC0754~~~[^\n]*\n[^>]+)/) { print $1; last }' ../db/bacmet2/sequences > "$BATS_TEST_TMPDIR/custom_prot.fa"
+  perl -0777 -ne 'if (/>LGJG01000028[^\n]*\n([^>]+)/) { my $s=$1; $s=~s/\s+//g; my $sub=substr($s,3300,900); print ">c28\n$sub\n"; }' assembly.fa > "$BATS_TEST_TMPDIR/c28.fa"
+  run -0 $exe -q --db-fasta "$BATS_TEST_TMPDIR/custom_prot.fa" "$BATS_TEST_TMPDIR/c28.fa"
+  [[ "$output" =~ "sh-fabI-BAC0754" ]]
+  # mutually exclusive with --db
+  run ! $exe -q --db ncbi --db-fasta "$BATS_TEST_TMPDIR/custom_nucl.fa" assembly.fa
+}

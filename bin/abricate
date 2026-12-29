@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.8.0";
+my $VERSION = "1.9.0";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -25,7 +25,7 @@ my %OUTFMT = (map { $_=>1 } @OUTFMT);
 # Command line options
 
 my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $translated, $check,
-             $datadir, $db, $minid, $mincov, $minid_set, $mincov_set, $threads,
+             $datadir, $db, $db_set, $db_fasta, $minid, $mincov, $minid_set, $mincov_set, $threads,
              $noheader, $csv, $nopath, $scores, $fofn, $outfmt);
 setOptions();
 
@@ -118,8 +118,21 @@ for my $blast ('blastn', 'blastx') {
 }
 
 # check database exists
-$datadir = abs_path($datadir);
-my $db_path = "$datadir/$db/sequences";
+my $tempdb_dir;
+my $db_path;
+if ($db_fasta) {
+  $db_set and err("Cannot specify both --db and --db-fasta");
+  -r $db_fasta or err("Could not read --db-fasta '$db_fasta'");
+  $tempdb_dir = Path::Tiny->tempdir(CLEANUP => 1);
+  $db = basename($db_fasta);
+  $db_path = "$tempdb_dir/sequences";
+  path($db_fasta)->copy($db_path) or err("Could not copy '$db_fasta' to '$db_path'");
+  make_blast_database($db_path, $db);
+}
+else {
+  $datadir = abs_path($datadir);
+  $db_path = "$datadir/$db/sequences";
+}
 my $dbinfo = blast_database_info($db_path);
 $dbinfo or err("BLAST database not found: $db_path");
 if ($translated) {
@@ -476,7 +489,7 @@ sub make_blast_database {
   unlink <$path.[np]??>, <$path.aa>, <$path.aa.[np]??>;
   msg("Making $dbtype BLAST index for $path");
   system("makeblastdb -in '$path' -title '$name' -dbtype $dbtype -logfile /dev/null");
-  if ($dbtype eq 'nucl') {
+  if ($dbtype eq 'nucl' && ($setupdb || $translated)) {
     require Bio::SeqIO;
     my $in  = Bio::SeqIO->new(-file => $path, -format => 'fasta', -alphabet => 'dna');
     my $out = Bio::SeqIO->new(-file => ">$path.aa", -format => 'fasta');
@@ -586,6 +599,7 @@ sub setOptions {
     {OPT=>"list!",  VAR=>\$list, DESC=>"List included databases"},
     {OPT=>"datadir=s",  VAR=>\$datadir, DEFAULT=>abs_path("$FindBin::RealBin/../db"), DESC=>"Databases folder"},
     {OPT=>"db=s",  VAR=>\$db, DEFAULT=>"ncbi", DESC=>"Database to use"},
+    {OPT=>"db-fasta=s",  VAR=>\$db_fasta, DEFAULT=>'', DESC=>"Custom FASTA file to use as temporary BLAST database"},
     "OUTPUT",
     # not implemented yet
     {OPT=>"outfmt=s",  VAR=>\$outfmt, DEFAULT=>$OUTFMT[0], DESC=>"Output format: @OUTFMT"},
@@ -607,6 +621,7 @@ sub setOptions {
   &GetOptions(map {$_->{OPT}, $_->{VAR}} (grep { ref } @Options)) 
     or exit(5);
 
+  $db_set     = defined($db);
   $minid_set  = defined($minid);
   $mincov_set = defined($mincov);
 

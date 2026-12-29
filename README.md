@@ -228,6 +228,7 @@ DATABASES
   --list          List included databases.
   --datadir [X]   Databases folder [/path/to/abricate/db].
   --db [X]        Database to use [ncbi].
+  --db-fasta [X]  Custom FASTA file to use as temporary BLAST database [].
 OUTPUT
   --outfmt [X]    Output format: tsv csv bed gff json [tsv].
   --noheader      Suppress column header row.
@@ -272,8 +273,12 @@ Because `www.mgc.ac.cn` currently blocks automated downloads with a WAF/browser 
 
 ## Making your own database
 
-Let's say you want to make your own database called `tinyamr`. 
-All you need is a FASTA file of nucleotide sequences, say `tinyamr.fa`.
+For quick, ad-hoc screening against any nucleotide or protein FASTA file without installing it into `--datadir`, pass `--db-fasta` (ABRicate auto-detects `nucl` vs `prot` and indexes it in a temporary directory):
+```
+% abricate --db-fasta my_genes.fa screen_this.fasta
+```
+
+To install a permanent custom database (say `tinyamr`), all you need is a FASTA file of sequences, `tinyamr.fa`.
 Ideally the sequence IDs would have the format `>DB~~~ID~~~ACC~~~RESISTANCES DESC`
 where `DB` is `tinyamr`, `ID` is the gene name, `ACC` is an accession
 number of the sequence source, `RESISTANCES` is the phenotype(s) to report,
