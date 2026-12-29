@@ -150,3 +150,18 @@ setup () {
   [[ "$output" =~ $'assembly.fa\t5\t' ]]
   [[ "$output" =~ $'nohits.fa\t0\t' ]]
 }
+@test "Summary --minid and --mincov filtering (#140)" {
+  $exe -q --minid 50 --mincov 50 assembly.fa > "$BATS_TEST_TMPDIR/all.tab"
+  run -0 $exe --summary --minid 97 "$BATS_TEST_TMPDIR/all.tab"
+  [[ "${lines[0]}" =~ "dfrS1" ]]
+  [[ "${lines[0]}" =~ "fosB-Sepi" ]]
+  [[ ! "${lines[0]}" =~ "blaR1" ]]
+  [[ "$output" =~ $'assembly.fa\t2\t' ]]
+  # Without explicit --minid, hits <80% in the report are preserved
+  printf "s1.fa\tc1\t1\t100\t+\tlowgene\t1-70/100\t==========.....\t0/0\t70.00\t70.00\tncbi\tACC\tprod\tRES\n" >> "$BATS_TEST_TMPDIR/all.tab"
+  run -0 $exe --summary "$BATS_TEST_TMPDIR/all.tab"
+  [[ "${lines[0]}" =~ "lowgene" ]]
+  run -0 $exe --summary --mincov 80 "$BATS_TEST_TMPDIR/all.tab"
+  [[ ! "${lines[0]}" =~ "lowgene" ]]
+  [[ "$output" =~ $'s1.fa\t0\t' ]]
+}

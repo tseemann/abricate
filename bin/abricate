@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.7.2";
+my $VERSION = "1.7.3";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -25,7 +25,7 @@ my %OUTFMT = (map { $_=>1 } @OUTFMT);
 # Command line options
 
 my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $check,
-             $datadir, $db, $minid, $mincov, $threads,
+             $datadir, $db, $minid, $mincov, $minid_set, $mincov_set, $threads,
              $noheader, $csv, $nopath, $scores, $fofn, $outfmt);
 setOptions();
 
@@ -339,6 +339,13 @@ sub summary_table {
   my %data;
   my @hdr;
 
+  if ($minid_set || $mincov_set) {
+    my @f;
+    push @f, "--minid $minid"   if $minid_set;
+    push @f, "--mincov $mincov" if $mincov_set;
+    msg("Filtering summary by", join(' and ', @f), "(note: can only tighten thresholds already in input)");
+  }
+
   # https://github.com/tseemann/abricate/issues/141
   for my $s (@$samples) {
     my $key = $nopath ? basename($s) : $s;
@@ -365,7 +372,10 @@ sub summary_table {
       next if $col[0] =~ m/^#/;
       $col[0] = basename($col[0]) if $nopath;
       my $file = $dutch_mode ? $col[0] : $fname;
+      $data{$file} ||= {};
       my $row = { zip @hdr, @col };
+      next if $minid_set  && $row->{'%IDENTITY'} < $minid;
+      next if $mincov_set && $row->{'%COVERAGE'} < $mincov;
       #print STDERR Dumper($row)) if $debug;
       $gene{ $row->{'GENE'} }++;
       push @{ $data{ $file }{ $row->{'GENE'} } } , $row;
@@ -562,6 +572,9 @@ sub setOptions {
 
   &GetOptions(map {$_->{OPT}, $_->{VAR}} (grep { ref } @Options)) 
     or exit(5);
+
+  $minid_set  = defined($minid);
+  $mincov_set = defined($mincov);
 
   # Now setup default values.
   foreach (grep { ref } @Options) {

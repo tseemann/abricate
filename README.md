@@ -200,7 +200,49 @@ To include samples with 0 hits in a single-report summary, pass the sample list 
 ```
 If you want to use `%IDENTITY` instead of 
 `%COVERAGE` you can invoke the `--identity` flag.
+You can also tighten thresholds during `--summary` by passing `--minid` and/or `--mincov` (note: this can only filter out hits already in the report, not recover hits excluded during screening).
 
+## Options
+
+Run `abricate --help` to see all available command line options:
+```
+SYNOPSIS
+  Mass screening of contigs for antimicrobial resistance or virulence genes
+AUTHOR
+  Torsten Seemann (@torstenseemann)
+USAGE
+  % abricate --list
+  % abricate [options] <contigs.{fasta,gbk,embl}[.gz] ...> > out.tab
+  % abricate [options] --fofn fileOfFilenames.txt > out.tab
+  % abricate --summary <out1.tab> <out2.tab> <out3.tab> ... > summary.tab
+GENERAL
+  --help          This help.
+  --debug         Verbose debug output.
+  --quiet         Quiet mode, no stderr output.
+  --version       Print version and exit.
+  --check         Check dependencies are installed.
+  --threads [N]   Use this many BLAST+ threads [1].
+  --fofn [X]      Run on files listed in this file [].
+DATABASES
+  --setupdb       Format all the BLAST databases.
+  --list          List included databases.
+  --datadir [X]   Databases folder [/path/to/abricate/db].
+  --db [X]        Database to use [ncbi].
+OUTPUT
+  --outfmt [X]    Output format: tsv csv bed gff json [tsv].
+  --noheader      Suppress column header row.
+  --csv           Output CSV instead of TSV.
+  --nopath        Strip filename paths from FILE column.
+  --scores        Append EVALUE and BITSCORE columns to output.
+FILTERING
+  --minid [n.n]   Minimum %identity [80].
+  --mincov [n.n]  Minimum %coverage [80].
+MODE
+  --summary       Summarize multiple reports into a table.
+  --identity      Use %IDENTITY instead of %COVERAGE in summary table.
+DOCUMENTATION
+  https://github.com/tseemann/abricate
+```
 
 ## Updating the databases
 
