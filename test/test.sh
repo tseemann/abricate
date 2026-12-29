@@ -136,3 +136,9 @@ setup () {
   run -0 $exe -q assembly.fa
   [[ ! "${lines[0]}" =~ "BITSCORE" ]]
 }
+@test "Post-mincov culling does not drop AAC(6')-Ib' (#59)" {
+  perl -0777 -ne 'if (/(>card~~~AAC\(6\x27\)-Ib\x27~~~[^\n]*\n[^>]+)/) { print $1 }' ../db/card/sequences > "$BATS_TEST_TMPDIR/aac6.fa"
+  run -0 $exe -q --db card "$BATS_TEST_TMPDIR/aac6.fa"
+  [[ "$output" =~ "AAC(6')-Ib'" ]]
+  [[ "$output" =~ "100.00" ]]
+}

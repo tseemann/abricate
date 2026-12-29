@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.7.0";
+my $VERSION = "1.7.1";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -122,7 +122,7 @@ print line(@COLUMNS) unless $noheader;
 
 FILE:
 for my $file (@ARGV) {
-  my %seen;
+  my @cand;
   my @hit;
   msg("Processing: $file");
   -r $file or err("'$file' does not exist, or is unreadable");
@@ -135,7 +135,7 @@ for my $file (@ARGV) {
   my $cmd = "bash -c 'set -euo pipefail;"
           . " any2fasta -q -u \Q$file\E |"
           . " $blastcmd -db \Q$db_path\E -outfmt \"$format\" -num_threads $threads"
-          . " -evalue 1E-20 -culling_limit $CULL"
+          . " -evalue 1E-20"
           . " -max_target_seqs 10000"  # https://github.com/tseemann/abricate/issues/135
 #          . " -max_target_seqs ".$dbinfo->{SEQUENCES}   # Issue #76
           . "'"
@@ -162,7 +162,6 @@ for my $file (@ARGV) {
     }
 
     next unless $hit{pident} >= $minid;
-    next if $seen{ join('~', @hit{qw(qseqid qstart qend)}) }++;
     
     my $pccov = 100 * ($hit{length}-$hit{gaps}) / $hit{slen};
     next unless $pccov >= $mincov;
@@ -195,24 +194,33 @@ for my $file (@ARGV) {
 
     my $minimap = minimap( @hit{qw(sstart send slen gapopen)}, \@stops );
 #    $minimap .= '!-'.$hit{gaps} if $hit{gaps} > 0;
-    push @hit, [ 
-      $nopath ? basename($file) : $file ,
-      $hit{qseqid}, 
-      $hit{qstart}, 
-      $hit{qend},
-      $strand,
-      $gene,  #$hit{sseqid},
-      $hit{sstart}.'-'.$hit{send}.'/'.$hit{slen}, 
-      $minimap, 
-      $hit{gapopen}.'/'.$hit{gaps},
-      sprintf("%.2f", $pccov),
-      sprintf("%.2f", $hit{pident}),
-      $database,
-      $acc,
-      $product,
-      $abx,
-      ($scores ? ($hit{evalue}, $hit{bitscore}) : ()),
-    ];
+    push @cand, {
+      qseqid   => $hit{qseqid},
+      qstart   => $hit{qstart},
+      qend     => $hit{qend},
+      bitscore => $hit{bitscore},
+      pccov    => $pccov,
+      pident   => $hit{pident},
+      gene     => $gene,
+      row      => [
+        $nopath ? basename($file) : $file ,
+        $hit{qseqid}, 
+        $hit{qstart}, 
+        $hit{qend},
+        $strand,
+        $gene,  #$hit{sseqid},
+        $hit{sstart}.'-'.$hit{send}.'/'.$hit{slen}, 
+        $minimap, 
+        $hit{gapopen}.'/'.$hit{gaps},
+        sprintf("%.2f", $pccov),
+        sprintf("%.2f", $hit{pident}),
+        $database,
+        $acc,
+        $product,
+        $abx,
+        ($scores ? ($hit{evalue}, $hit{bitscore}) : ()),
+      ],
+    };
   }
   close BLAST;
   # Check the exit status of BLAST handle and abort
@@ -220,6 +228,28 @@ for my $file (@ARGV) {
   if ($exitcode != 0) {
       msg("Command exited with non-zero exit code $exitcode. Aborting Abricate.");
       exit($exitcode);
+  }
+
+  # Envelope-cull hits after --minid/--mincov filtering (issue #59)
+  @cand = sort {
+       $b->{bitscore} <=> $a->{bitscore}
+    || $b->{pccov}    <=> $a->{pccov}
+    || $b->{pident}   <=> $a->{pident}
+    || $a->{gene}     cmp $b->{gene}
+  } @cand;
+
+  my %kept;
+  for my $c (@cand) {
+    my $dominated = 0;
+    for my $k (@{ $kept{$c->{qseqid}} || [] }) {
+      if ($k->{qstart} <= $c->{qstart} && $c->{qend} <= $k->{qend}) {
+        $dominated = 1;
+        last;
+      }
+    }
+    next if $dominated;
+    push @{ $kept{$c->{qseqid}} }, $c;
+    push @hit, $c->{row};
   }
 
   msg("Found", scalar(@hit), "genes in $file");
