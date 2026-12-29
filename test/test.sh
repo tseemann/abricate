@@ -217,3 +217,16 @@ EOF
   [[ "${lines[2]}" == $'s2.fa\t1\t0\t1' ]]
 }
 
+@test "Database metadata.json files and output (#242, #231)" {
+  for seq in ../db/*/sequences; do
+    [[ -r "$(dirname "$seq")/metadata.json" ]]
+  done
+  run -0 $exe --db card assembly.fa
+  [[ "$output" =~ "fullname: Comprehensive Antibiotic Resistance Database" ]]
+  [[ "$output" =~ "version:" ]]
+  [[ "$output" =~ "license:" ]]
+  [[ "$output" =~ "McMaster University" ]]
+  [[ "$output" =~ "If you use the results of this search, please cite:" ]]
+}
+
+

@@ -1,0 +1,11 @@
+{
+  "citation": "Sayers S et al. (2019) Victors: a web-based knowledge base of virulence factors in human and animal pathogens. Nucleic Acids Res 47(D1):D693-D700. doi:10.1093/nar/gky999",
+  "date": "2026-12-29",
+  "description": "Manually curated microbial virulence factor protein sequences",
+  "fullname": "VICTORS Virulence Factors Database",
+  "license": "CC BY 4.0",
+  "message": "",
+  "name": "victors",
+  "url": "https://phidias.us/victors/",
+  "version": "2026-12-29"
+}

@@ -1,0 +1,11 @@
+{
+  "citation": "Carattoli A et al. (2014) In silico detection and typing of plasmids using PlasmidFinder and plasmid multilocus sequence typing. Antimicrob Agents Chemother 58(7):3895-3903. doi:10.1128/AAC.02412-14",
+  "date": "2025-12-05",
+  "description": "Plasmid replicon typing sequences (Center for Genomic Epidemiology)",
+  "fullname": "PlasmidFinder Database",
+  "license": "Apache-2.0",
+  "message": "",
+  "name": "plasmidfinder",
+  "url": "https://bitbucket.org/genomicepidemiology/plasmidfinder_db",
+  "version": "2.2.0 (07648fd)"
+}

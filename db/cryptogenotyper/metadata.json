@@ -1,0 +1,11 @@
+{
+  "citation": "Yanta CA et al. (2021) CryptoGenotyper: A new bioinformatics tool for rapid Cryptosporidium identification. Food Waterborne Parasitol 23:e00115. doi:10.1016/j.fawpar.2021.e00115",
+  "date": "2026-12-28",
+  "description": "Cryptosporidium 18S rRNA (MSR) and gp60 genotyping reference sequences",
+  "fullname": "CryptoGenotyper Reference Database",
+  "license": "Open source (Public Health Agency of Canada)",
+  "message": "",
+  "name": "cryptogenotyper",
+  "url": "https://github.com/phac-nml/CryptoGenotyper",
+  "version": "78f3b21 (2025-08-30)"
+}

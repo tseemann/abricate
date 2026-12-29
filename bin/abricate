@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "2.0.1";
+my $VERSION = "2.1.0";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -147,6 +147,8 @@ if ($translated) {
   }
 }
 msg("Using", $dbinfo->{DBTYPE}, "database $db: ", $dbinfo->{SEQUENCES}, "sequences - ", $dbinfo->{DATE});
+my $db_meta = load_db_metadata(dirname($db_path) . "/metadata.json");
+print_db_metadata($db_meta);
 
 # output format
 my $format = "6 @BLAST_FIELDS";
@@ -391,6 +393,10 @@ if ($outfmt eq 'json') {
   print JSON->new->utf8->pretty->canonical->encode(\@all_json);
 }
 
+if ($db_meta && defined($db_meta->{citation}) && length($db_meta->{citation})) {
+  msg("If you use the results of this search, please cite:", $db_meta->{citation});
+}
+
 #----------------------------------------------------------------------
 
 sub gff_escape {
@@ -546,6 +552,26 @@ sub blast_database_info {
   $info->{DATE} = "$3-$1-$2";  # YYYY-MM-DD
   
   return $info;
+}
+
+#----------------------------------------------------------------------
+
+sub load_db_metadata {
+  my($path) = @_;
+  return undef unless defined($path) && -r $path;
+  require JSON;
+  my $meta = eval { JSON::decode_json(path($path)->slurp_raw) };
+  return (ref($meta) eq 'HASH' && %$meta) ? $meta : undef;
+}
+
+#----------------------------------------------------------------------
+
+sub print_db_metadata {
+  my($meta) = @_;
+  return unless ref($meta) eq 'HASH';
+  for my $k (qw(fullname version url citation license message date)) {
+    msg("$k:", $meta->{$k}) if defined($meta->{$k}) && length($meta->{$k});
+  }
 }
 
 #----------------------------------------------------------------------

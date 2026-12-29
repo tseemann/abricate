@@ -1,0 +1,11 @@
+{
+  "citation": "Gupta SK et al. (2014) ARG-ANNOT, a new bioinformatic tool to discover antibiotic resistance genes in bacterial genomes. Antimicrob Agents Chemother 58(1):212-220. doi:10.1128/AAC.01310-13",
+  "date": "2025-04-14",
+  "description": "Acquired antibiotic resistance genes (IHU Mediterranee Infection)",
+  "fullname": "ARG-ANNOT (Antibiotic Resistance Gene-ANNOTation)",
+  "license": "Free for academic and research use",
+  "message": "",
+  "name": "argannot",
+  "url": "http://en.mediterranee-infection.com/article.php?laref=283&titre=arg-annot",
+  "version": "V6 (July 2019)"
+}

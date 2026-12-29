@@ -1,0 +1,11 @@
+{
+  "citation": "Alcock BP et al. (2023) CARD 2023: expanded curation, support for machine learning, and resistome prediction at the Comprehensive Antibiotic Resistance Database. Nucleic Acids Res 51(D1):D690-D699. doi:10.1093/nar/gkac920",
+  "date": "2026-12-29",
+  "description": "Curated antimicrobial resistance genes and ontology (ARO)",
+  "fullname": "Comprehensive Antibiotic Resistance Database",
+  "license": "Free for academic, government, and non-profit use; commercial licence required (McMaster University)",
+  "message": "CARD data are free for academic, government and non-profit use. Commercial organizations require a licence from McMaster University to use CARD data, including the CARD database bundled with ABRicate. See https://card.mcmaster.ca/about.",
+  "name": "card",
+  "url": "https://card.mcmaster.ca/",
+  "version": "4.0.2"
+}

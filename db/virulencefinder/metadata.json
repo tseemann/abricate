@@ -1,0 +1,11 @@
+{
+  "citation": "Joensen KG et al. (2014) J Clin Microbiol 52(5):1501-1510. doi:10.1128/JCM.03617-13; Malberg Tetzschner AM et al. (2020) J Clin Microbiol 58(10):e01269-20. doi:10.1128/JCM.01269-20",
+  "date": "2026-12-28",
+  "description": "Curated bacterial virulence genes (Center for Genomic Epidemiology)",
+  "fullname": "VirulenceFinder Database",
+  "license": "Apache-2.0",
+  "message": "",
+  "name": "virulencefinder",
+  "url": "https://bitbucket.org/genomicepidemiology/virulencefinder_db",
+  "version": "2.1.0 (065b8d1)"
+}

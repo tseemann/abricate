@@ -1,0 +1,11 @@
+{
+  "citation": "Ingle DJ et al. (2016) In silico serotyping of E. coli from short read data identifies limited novel O-loci but extensive diversity of O:H serotype combinations within and between pathogenic lineages. Microb Genom 2(7):e000064. doi:10.1099/mgen.0.000064",
+  "date": "2025-04-14",
+  "description": "Escherichia coli O-antigen and H-antigen serotype genes",
+  "fullname": "EcOH (E. coli O and H Antigen Database)",
+  "license": "BSD-3-Clause",
+  "message": "",
+  "name": "ecoh",
+  "url": "https://github.com/katholt/srst2",
+  "version": "70a6c54 (2019-02-26)"
+}

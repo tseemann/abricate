@@ -1,0 +1,11 @@
+{
+  "citation": "Bonin N et al. (2023) MEGARes and AMR++, v3.0: an updated comprehensive database of antimicrobial resistance determinants and an improved software pipeline for classification using high-throughput sequencing. Nucleic Acids Res 51(D1):D744-D752. doi:10.1093/nar/gkac1047",
+  "date": "2025-12-05",
+  "description": "Antimicrobial drug, biocide, and metal resistance genes",
+  "fullname": "MEGARes",
+  "license": "GPL-3.0",
+  "message": "",
+  "name": "megares",
+  "url": "https://www.meglab.org/megares/",
+  "version": "3.00"
+}

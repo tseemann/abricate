@@ -1,0 +1,11 @@
+{
+  "citation": "Pal C et al. (2014) BacMet: antibacterial biocide and metal resistance genes database. Nucleic Acids Res 42(D1):D737-D743. doi:10.1093/nar/gkt1252",
+  "date": "2025-04-14",
+  "description": "Experimentally confirmed antibacterial biocide and metal resistance protein sequences",
+  "fullname": "BacMet2 (Antibacterial Biocide and Metal Resistance Genes Database)",
+  "license": "CC BY 3.0",
+  "message": "",
+  "name": "bacmet2",
+  "url": "http://bacmet.biomedicine.gu.se/",
+  "version": "2.0"
+}

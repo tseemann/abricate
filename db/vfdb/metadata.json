@@ -1,0 +1,11 @@
+{
+  "citation": "Chen L et al. (2016) VFDB 2016: hierarchical and refined dataset for big data analysis--10 years on. Nucleic Acids Res 44(D1):D694-D697. doi:10.1093/nar/gkv1239",
+  "date": "2026-12-29",
+  "description": "Curated bacterial virulence factors (full dataset, set B)",
+  "fullname": "Virulence Factor Database (VFDB)",
+  "license": "Free for academic and non-profit research use",
+  "message": "",
+  "name": "vfdb",
+  "url": "https://www.mgc.ac.cn/VFs/",
+  "version": "setB"
+}

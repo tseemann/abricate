@@ -1,0 +1,11 @@
+{
+  "citation": "Forde Genomics Lab (https://github.com/FordeGenomics/ST167_Code/tree/main/UPEC-ExPEC_VF)",
+  "date": "2026-04-03",
+  "description": "Uropathogenic and extraintestinal pathogenic E. coli virulence factor genes",
+  "fullname": "UPEC/ExPEC Virulence Factor Database",
+  "license": "MIT",
+  "message": "",
+  "name": "upec_expec_vf",
+  "url": "https://github.com/FordeGenomics/ST167_Code/tree/main/UPEC-ExPEC_VF",
+  "version": "5746beb (2026-03-31)"
+}

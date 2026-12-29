@@ -78,8 +78,59 @@ if ($ec != 0) {
   err("Error with making BLAST database. See $logfile");
 }
 #msg("Run 'abricate --setupdb' to format the database");
+update_metadata("$dir/metadata.json", $db, $tmpdir);
 
 msg("Done.");
+
+#..............................................................................
+
+sub update_metadata {
+  my($metafile, $dbname, $srcdir) = @_;
+  require POSIX;
+  my $today = POSIX::strftime("%Y-%m-%d", localtime);
+  my $ver;
+
+  if (-r "$srcdir/card.json") {
+    my $j = eval { decode_json(path("$srcdir/card.json")->slurp_raw) };
+    $ver = $j->{_version} if ref($j) eq 'HASH' && defined($j->{_version}) && length($j->{_version});
+  }
+  elsif (my ($gitdir) = glob("$srcdir/*/.git")) {
+    my $repo = dirname($gitdir);
+    my $sha = qx(git -C \Q$repo\E rev-parse --short HEAD 2>/dev/null);
+    chomp($sha) if defined $sha;
+    my $vfile = "$repo/VERSION";
+    my $vstr = '';
+    if (-r $vfile) {
+      ($vstr) = path($vfile)->lines({ chomp => 1 });
+      $vstr =~ s/\r//g if defined $vstr;
+    }
+    if ($vstr && $sha) {
+      $ver = "$vstr ($sha)";
+    }
+    elsif ($vstr || $sha) {
+      $ver = $vstr || $sha;
+    }
+  }
+
+  my $meta = {};
+  if (-r $metafile) {
+    my $loaded = eval { decode_json(path($metafile)->slurp_raw) };
+    $meta = $loaded if ref($loaded) eq 'HASH';
+  }
+  $meta->{name}        //= $dbname;
+  $meta->{fullname}    //= '';
+  $meta->{description} //= '';
+  $meta->{url}         //= '';
+  $meta->{citation}    //= '';
+  $meta->{license}     //= '';
+  $meta->{message}     //= '';
+  $meta->{version}       = $ver if defined $ver && length($ver);
+  $meta->{version}     //= $today;
+  $meta->{date}          = $today;
+
+  msg("Updating metadata: $metafile");
+  path($metafile)->spew_raw(JSON->new->utf8->pretty->canonical->encode($meta));
+}
 
 #..............................................................................
 

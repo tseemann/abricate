@@ -1,0 +1,11 @@
+{
+  "citation": "Public Health Agency of Canada, National Microbiology Laboratory (https://github.com/phac-nml/ecoli_vf)",
+  "date": "2025-04-14",
+  "description": "Curated Escherichia coli virulence factor genes",
+  "fullname": "E. coli Virulence Factors (PHAC-NML)",
+  "license": "Apache-2.0",
+  "message": "",
+  "name": "ecoli_vf",
+  "url": "https://github.com/phac-nml/ecoli_vf",
+  "version": "d3b3b2f (2017-08-11)"
+}

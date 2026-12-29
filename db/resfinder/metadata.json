@@ -1,0 +1,11 @@
+{
+  "citation": "Bortolaia V et al. (2020) ResFinder 4.0 for predictions of phenotypes from genotypes. J Antimicrob Chemother 75(12):3491-3500. doi:10.1093/jac/dkaa345",
+  "date": "2025-12-05",
+  "description": "Acquired antimicrobial resistance genes (Center for Genomic Epidemiology)",
+  "fullname": "ResFinder Database",
+  "license": "Apache-2.0",
+  "message": "",
+  "name": "resfinder",
+  "url": "https://bitbucket.org/genomicepidemiology/resfinder_db",
+  "version": "2.7.0 (eb6c21a)"
+}
