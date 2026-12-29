@@ -98,7 +98,7 @@ END | `24117` | End coordinate
 STRAND | `+` | Strand + or -
 GENE | `tet(M)` | AMR gene name
 COVERAGE | `1-1920/1920` | What proportion of the gene is in our sequence
-COVERAGE_MAP | `===============` | A visual representation of the hit. `=`=aligned, `.`=unaligned, `/`=has_gaps
+COVERAGE_MAP | `===============` | A visual representation of the hit. `=`=aligned, `.`=unaligned, `/`=has_gaps, `*`=internal_stop_codon (protein DBs)
 GAPS | `1/4` | Openings / gaps in subject and query - possible pseudogene?
 %COVERAGE | `100.00%` | Proportion of gene covered
 %IDENTITY | `99.95%` | Proportion of exact nucleotide matches in the covered part

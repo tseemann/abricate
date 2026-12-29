@@ -123,3 +123,9 @@ setup () {
   run -0 $exe -q --db cryptogenotyper assembly.fa
   [[ "${lines[0]}" =~ "SEQUENCE" ]]
 }
+@test "Protein DB internal stop codon in minimap" {
+  perl -0777 -ne 'if (/>LGJG01000028[^\n]*\n([^>]+)/) { my $s=$1; $s=~s/\s+//g; my $sub=substr($s,3300,900); substr($sub,468,3)="CTA"; print ">c28_stop\n$sub\n"; }' assembly.fa > "$BATS_TEST_TMPDIR/c28_stop.fa"
+  run -0 $exe -q --db bacmet2 --minid 80 "$BATS_TEST_TMPDIR/c28_stop.fa"
+  [[ "$output" =~ "sh-fabI-BAC0754" ]]
+  [[ "$output" =~ "=======*=======" ]]
+}

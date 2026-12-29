@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.6.3";
+my $VERSION = "1.6.4";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -44,7 +44,7 @@ my @BLAST_FIELDS = qw(
   qseqid qstart qend qlen
   sseqid sstart send slen sstrand
   evalue length pident gaps gapopen
-  stitle
+  stitle qseq
 );
 
 my @COLUMNS = qw(
@@ -182,7 +182,17 @@ for my $file (@ARGV) {
     # https://github.com/tseemann/abricate/issues/95
     $product =~ s/^\S+\s+// if $product =~ m/$IDSEP/;
 
-    my $minimap = minimap( @hit{qw(sstart send slen gapopen)} );
+    my @stops;
+    if ($dbinfo->{DBTYPE} eq 'prot' && $hit{qseq} =~ m/\*/) {
+      my $qlen_aln = length($hit{qseq});
+      my $span = $hit{send} - $hit{sstart} + 1;
+      while ($hit{qseq} =~ m/\*/g) {
+        my $spos = $hit{sstart} + int($-[0] * $span / $qlen_aln);
+        push @stops, $spos if $spos < $hit{slen}; # internal stop only
+      }
+    }
+
+    my $minimap = minimap( @hit{qw(sstart send slen gapopen)}, \@stops );
 #    $minimap .= '!-'.$hit{gaps} if $hit{gaps} > 0;
     push @hit, [ 
       $nopath ? basename($file) : $file ,
@@ -249,7 +259,7 @@ sub motd {
 #----------------------------------------------------------------------
 
 sub minimap {
-  my($x, $y, $L, $broken, $scale, $on, $off) = @_;
+  my($x, $y, $L, $broken, $stops, $scale, $on, $off) = @_;
   my $WIDTH = 15 - ($broken ? 1 : 0);
   $broken ||= 0;
   $scale ||= ($L/$WIDTH);
@@ -258,10 +268,18 @@ sub minimap {
   $x = int( $x / $scale );
   $y = int( $y / $scale );
   $L = int( $L / $scale );
+  my %stop_idx;
+  if ($stops && @$stops) {
+    for my $pos (@$stops) {
+      my $idx = int( $pos / $scale );
+      $idx = $WIDTH - 1 if $idx >= $WIDTH;
+      $stop_idx{$idx} = 1;
+    }
+  }
   my $map='';
   for my $i (0 .. $WIDTH-1) {
 #    msg("$i $x $y $L $scale");
-    $map .= ($i >= $x and $i <= $y) ? $on : $off;
+    $map .= $stop_idx{$i} ? '*' : (($i >= $x and $i <= $y) ? $on : $off);
     $map .= '/' if $broken and $i==int($WIDTH/2);
   }
   return $map;
