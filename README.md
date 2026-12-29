@@ -199,7 +199,7 @@ To include samples with 0 hits in a single-report summary, pass the sample list 
 % abricate --summary --fofn samples.txt results.tab > summary.tab
 ```
 If you want to use `%IDENTITY` instead of 
-`%COVERAGE` you can invoke the `--identity` flag.
+`%COVERAGE` you can invoke the `--identity` flag, or use `--count` to output hit counts (`0`, `1`, `2`, …) per gene.
 You can also tighten thresholds during `--summary` by passing `--minid` and/or `--mincov` (note: this can only filter out hits already in the report, not recover hits excluded during screening).
 
 ## Options
@@ -241,6 +241,7 @@ FILTERING
 MODE
   --summary       Summarize multiple reports into a table.
   --identity      Use %IDENTITY instead of %COVERAGE in summary table.
+  --count         Use hit count (0, 1, 2, ...) instead of %COVERAGE in summary table.
   --translated    Translate query and search protein version of DB (blastx).
 DOCUMENTATION
   https://github.com/tseemann/abricate

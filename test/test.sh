@@ -201,3 +201,19 @@ setup () {
   run -0 $exe -q --outfmt csv assembly.fa
   [[ "${lines[0]}" =~ "SEQUENCE,START,END" ]]
 }
+
+@test "Option --summary --count (#73)" {
+  local tmp=$(mktemp)
+  cat << 'EOF' > "$tmp"
+#FILE	SEQUENCE	START	END	STRAND	GENE	COVERAGE	COVERAGE_MAP	GAPS	%COVERAGE	%IDENTITY	DATABASE	ACCESSION	PRODUCT	RESISTANCE
+s1.fa	c1	1	100	+	blaZ	1-100/100	===	0/0	100.00	99.00	ncbi	A1	p	R
+s1.fa	c1	200	300	+	blaZ	1-100/100	===	0/0	100.00	98.00	ncbi	A1	p	R
+s2.fa	c1	1	100	+	mecA	1-100/100	===	0/0	100.00	99.00	ncbi	A2	p	R
+EOF
+  run -0 $exe --summary --count "$tmp"
+  rm -f "$tmp"
+  [[ "${lines[0]}" == $'#FILE\tNUM_FOUND\tblaZ\tmecA' ]]
+  [[ "${lines[1]}" == $'s1.fa\t1\t2\t0' ]]
+  [[ "${lines[2]}" == $'s2.fa\t1\t0\t1' ]]
+}
+

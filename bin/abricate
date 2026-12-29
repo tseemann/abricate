@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "2.0.0";
+my $VERSION = "2.0.1";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -24,7 +24,7 @@ my %OUTFMT = (map { $_=>1 } @OUTFMT);
 #..............................................................................
 # Command line options
 
-my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $translated, $check,
+my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $count, $translated, $check,
              $datadir, $db, $db_set, $db_fasta, $minid, $mincov, $minid_set, $mincov_set, $threads,
              $noheader, $csv, $nopath, $scores, $fofn, $outfmt);
 setOptions();
@@ -511,10 +511,13 @@ sub summary_table {
   print line('#FILE', 'NUM_FOUND', @gene);
 
   for my $fname (sort { $a cmp $b } keys %data) {
-    my @present = map { exists $data{$fname}{$_} 
-                        ? join( $FIELDSEP, map { $_->{$FIELD} } @{$data{$fname}{$_}} ) 
-                        : $ABSENT 
-                      } @gene;
+    my @present = map {
+      $count
+        ? (exists $data{$fname}{$_} ? scalar(@{$data{$fname}{$_}}) : 0)
+        : (exists $data{$fname}{$_}
+            ? join( $FIELDSEP, map { $_->{$FIELD} } @{$data{$fname}{$_}} )
+            : $ABSENT)
+    } @gene;
     my $label = $nopath ?  basename($fname) : $fname;;
     print line( $label, scalar( keys %{$data{$fname}} ), @present );
   }
@@ -713,6 +716,7 @@ sub setOptions {
     "MODE",
     {OPT=>"summary!",  VAR=>\$summary, DESC=>"Summarize multiple reports into a table"},
     {OPT=>"identity!",  VAR=>\$identity, DESC=>"Use %IDENTITY instead of %COVERAGE in summary table"},
+    {OPT=>"count!",  VAR=>\$count, DESC=>"Use hit count (0, 1, 2, ...) instead of %COVERAGE in summary table"},
     {OPT=>"translated!",  VAR=>\$translated, DESC=>"Translate query and search protein version of DB (blastx)"},
   );
 
