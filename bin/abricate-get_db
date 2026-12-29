@@ -564,10 +564,12 @@ sub get_card {
                      ;
 
     $id =~ s/\s+/_/g;
+    my $aro = $g->{ARO_accession} ? "ARO:$g->{ARO_accession}" : '';
+    $aro =~ s/^ARO:ARO:/ARO:/;
     push @seq, {
       ID   => $id,
-      ACC  => $dna->{accession}.":$start-$stop",
-      DESC => ($g->{ARO_description} || $g->{ARO_accession}),
+      ACC  => ($aro || $dna->{accession}.":$start-$stop"),
+      DESC => ($g->{ARO_description} || $aro || $id),
       SEQ  => $dna->{sequence},
       ABX  => [ @abx ],
     };
