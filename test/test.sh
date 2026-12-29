@@ -142,3 +142,11 @@ setup () {
   [[ "$output" =~ "AAC(6')-Ib'" ]]
   [[ "$output" =~ "100.00" ]]
 }
+@test "Summary --fofn includes 0-hit samples (#141)" {
+  printf ">empty_contig\nACGTACGTACGTACGTACGTACGTACGTACGT\n" > "$BATS_TEST_TMPDIR/nohits.fa"
+  printf "assembly.fa\n%s/nohits.fa\n" "$BATS_TEST_TMPDIR" > "$BATS_TEST_TMPDIR/samples.txt"
+  $exe -q --fofn "$BATS_TEST_TMPDIR/samples.txt" > "$BATS_TEST_TMPDIR/all.tab"
+  run -0 $exe --summary --nopath --fofn "$BATS_TEST_TMPDIR/samples.txt" "$BATS_TEST_TMPDIR/all.tab"
+  [[ "$output" =~ $'assembly.fa\t5\t' ]]
+  [[ "$output" =~ $'nohits.fa\t0\t' ]]
+}

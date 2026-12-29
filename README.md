@@ -193,6 +193,11 @@ Or if you ran everything in a single report, it will work too.
 % abricate *.fna > results.tab
 % abricate --summary results.tab > summary.tab
 ```
+To include samples with 0 hits in a single-report summary, pass the sample list with `--fofn`:
+```
+% abricate --fofn samples.txt > results.tab
+% abricate --summary --fofn samples.txt results.tab > summary.tab
+```
 If you want to use `%IDENTITY` instead of 
 `%COVERAGE` you can invoke the `--identity` flag.
 

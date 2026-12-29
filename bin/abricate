@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.7.1";
+my $VERSION = "1.7.2";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -66,12 +66,20 @@ $OUTSEP = ',' if $csv;  # default is tab
 
 $OUTFMT{$outfmt} or err("Invalid --outfmt '$outfmt' (need: @OUTFMT)");
 
+my @fofn_samples;
 if ($fofn) {
   -r $fofn or err("Could not open --fofn '$fofn'");
-  my @filenames = path($fofn)->lines( { chomp => 1 } );
+  my @filenames = grep { /\S/ } path($fofn)->lines( { chomp => 1 } );
   @filenames or err("No files found in --fofn '$fofn'");
-  msg("Using files from --fofn and ignoring any provided on the command line.");
-  @ARGV = @filenames;
+  if ($summary && @ARGV >= 1) {
+    # https://github.com/tseemann/abricate/issues/141
+    msg("Using --fofn '$fofn' as sample list for --summary (including 0-hit samples).");
+    @fofn_samples = @filenames;
+  }
+  else {
+    msg("Using files from --fofn and ignoring any provided on the command line.");
+    @ARGV = @filenames;
+  }
 }
 
 if ($identity) {
@@ -81,7 +89,7 @@ if ($identity) {
 
 if ($summary) {
   @ARGV >= 1 or err("--summary needs >=1 abricate output files");
-  summary_table( @ARGV );
+  summary_table( \@fofn_samples, @ARGV );
   exit;
 }
 
@@ -320,7 +328,7 @@ sub minimap {
 #----------------------------------------------------------------------
 
 sub summary_table {
-  my(@fname) = @_;
+  my($samples, @fname) = @_;
   
   # https://github.com/tseemann/abricate/issues/32
   # if we have 1 file, we use the '#FILE' column as the key: "dutch mode"
@@ -331,8 +339,15 @@ sub summary_table {
   my %data;
   my @hdr;
 
+  # https://github.com/tseemann/abricate/issues/141
+  for my $s (@$samples) {
+    my $key = $nopath ? basename($s) : $s;
+    $data{$key} ||= {};
+  }
+
+  my %seen_fname;
   for my $fname (@fname) {
-    if (exists $data{$fname}) {
+    if ($seen_fname{$fname}++) {
       wrn("Skipping duplicate file: $fname");
       next;
     }
