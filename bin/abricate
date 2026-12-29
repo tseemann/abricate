@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "1.7.3";
+my $VERSION = "1.8.0";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -24,7 +24,7 @@ my %OUTFMT = (map { $_=>1 } @OUTFMT);
 #..............................................................................
 # Command line options
 
-my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $check,
+my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $translated, $check,
              $datadir, $db, $minid, $mincov, $minid_set, $mincov_set, $threads,
              $noheader, $csv, $nopath, $scores, $fofn, $outfmt);
 setOptions();
@@ -122,6 +122,16 @@ $datadir = abs_path($datadir);
 my $db_path = "$datadir/$db/sequences";
 my $dbinfo = blast_database_info($db_path);
 $dbinfo or err("BLAST database not found: $db_path");
+if ($translated) {
+  if ($dbinfo->{DBTYPE} eq 'prot') {
+    msg("Database '$db' is already protein; using blastx.");
+  }
+  else {
+    $db_path = "$db_path.aa";
+    $dbinfo = blast_database_info($db_path);
+    $dbinfo or err("Translated BLAST database not found: $db_path (please try: abricate --setupdb)");
+  }
+}
 msg("Using", $dbinfo->{DBTYPE}, "database $db: ", $dbinfo->{SEQUENCES}, "sequences - ", $dbinfo->{DATE});
 
 # output format
@@ -463,9 +473,32 @@ sub make_blast_database {
   my $letters = join '', @lines;
   my $dbtype = mol_type($letters);
   msg("Removing old BLAST indices for $path");
-  unlink <$path.[np]??>;
+  unlink <$path.[np]??>, <$path.aa>, <$path.aa.[np]??>;
   msg("Making $dbtype BLAST index for $path");
   system("makeblastdb -in '$path' -title '$name' -dbtype $dbtype -logfile /dev/null");
+  if ($dbtype eq 'nucl') {
+    require Bio::SeqIO;
+    my $in  = Bio::SeqIO->new(-file => $path, -format => 'fasta', -alphabet => 'dna');
+    my $out = Bio::SeqIO->new(-file => ">$path.aa", -format => 'fasta');
+    my $kept = 0;
+    while (my $seq = $in->next_seq) {
+      my $prot = $seq->translate(-codontable_id => 11);
+      my $aa = $prot->seq;
+      $aa =~ s/\*$//;
+      next if $aa eq '' || $aa =~ m/\*/;
+      $prot->seq($aa);
+      $out->write_seq($prot);
+      $kept++;
+    }
+    $out->close;
+    if ($kept > 0) {
+      msg("Making prot BLAST index for $path.aa ($kept ORFs)");
+      system("makeblastdb -in '$path.aa' -title '$name' -dbtype prot -logfile /dev/null");
+    }
+    else {
+      unlink "$path.aa";
+    }
+  }
 }
 
 #----------------------------------------------------------------------
@@ -566,6 +599,7 @@ sub setOptions {
     "MODE",
     {OPT=>"summary!",  VAR=>\$summary, DESC=>"Summarize multiple reports into a table"},
     {OPT=>"identity!",  VAR=>\$identity, DESC=>"Use %IDENTITY instead of %COVERAGE in summary table"},
+    {OPT=>"translated!",  VAR=>\$translated, DESC=>"Translate query and search protein version of DB (blastx)"},
   );
 
   @ARGV or usage(1);

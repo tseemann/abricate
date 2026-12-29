@@ -22,6 +22,7 @@ nytprof.out
 /db/*/src/
 /db/*/sequences.n*
 /db/*/sequences.p*
+/db/*/sequences.aa*
 /db/*/make*
 /db/abricate/
 /test-local

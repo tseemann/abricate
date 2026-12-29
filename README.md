@@ -240,6 +240,7 @@ FILTERING
 MODE
   --summary       Summarize multiple reports into a table.
   --identity      Use %IDENTITY instead of %COVERAGE in summary table.
+  --translated    Translate query and search protein version of DB (blastx).
 DOCUMENTATION
   https://github.com/tseemann/abricate
 ```

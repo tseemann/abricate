@@ -165,3 +165,9 @@ setup () {
   [[ ! "${lines[0]}" =~ "lowgene" ]]
   [[ "$output" =~ $'s1.fa\t0\t' ]]
 }
+@test "Option --translated (#243)" {
+  perl -0777 -ne 'if (/>LGJG01000038[^\n]*\n([^>]+)/) { my $s=$1; $s=~s/\s+//g; my $sub=substr($s,62000,4000); print ">c38_bla\n$sub\n"; }' assembly.fa > "$BATS_TEST_TMPDIR/c38_bla.fa"
+  run -0 $exe -q --translated --db ncbi "$BATS_TEST_TMPDIR/c38_bla.fa"
+  [[ "$output" =~ "blaZ" ]]
+  [[ "$output" =~ "blaR1" ]]
+}
