@@ -8,27 +8,10 @@
 # ABRicate
 <img src="abricate-logo.jpg" alt="Abricate logo" width="256" align="right" />
 
-Mass screening of contigs for antimicrobial resistance or virulence genes.
+Mass screening of contigs for any target sequences, most commonly used for antimicrobial resistance or virulence genes.
 It comes bundled with multiple databases: 
 NCBI, CARD, ARG-ANNOT, Resfinder, MEGARES, EcOH, PlasmidFinder, Ecoli_VF,
 VFDB, VICTORS, BacMet, UPEC/ExPEC VF, VirulenceFinder, CryptoGenotyper.
-
-## Is this the right tool for me?
-
-1. It only supports contigs, not FASTQ reads
-2. It only detects acquired resistance genes, **NOT** point mutations
-3. It uses a DNA sequence database, not protein
-4. It needs BLAST+ >= 2.7 and `any2fasta` to be installed
-5. It's written in Perl :camel:
-
-If you are happy with the above, then please continue!
-Otherwise consider using
-[Ariba](https://github.com/sanger-pathogens/ariba),
-[Resfinder](https://cge.cbs.dtu.dk/services/ResFinder/),
-[RGI](https://card.mcmaster.ca/analyze/rgi),
-[SRST2](https://github.com/katholt/srst2),
-[AMRFinderPlus](https://github.com/ncbi/amr#ncbi-antimicrobial-resistance-gene-finder-amrfinderplus),
-*etc.*
 
 ## Quick Start
 
@@ -109,31 +92,26 @@ RESISTANCE | `TETRACYCLINE;FUSIDIC_ACID` | putative antibiotic resistance phenot
 
 If you pass `--scores`, two additional columns (`EVALUE` and `BITSCORE`) from BLAST are appended to the output.
 
-## Caveats
-
-* Does not find mutational resistance, only acquired genes.
-* Gap reporting incomplete
-* Sometimes two heavily overlapping genes will be reported for the same locus
-* Possible coverage calculation issues
-
 ## Databases
 
 ABRicate comes with some pre-downloaded databases:
 
-* [NCBI AMRFinderPlus](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA313047)
-* [CARD](https://card.mcmaster.ca/)
-* [Resfinder](https://cge.cbs.dtu.dk/services/ResFinder/)
-* [ARG-ANNOT](http://en.mediterranee-infection.com/article.php?laref=283%26titre=arg-annot)
-* [MEGARES](https://megares.meglab.org/)
-* [EcOH](https://github.com/katholt/srst2/tree/master/data)
-* [PlasmidFinder](https://cge.cbs.dtu.dk/services/PlasmidFinder/)
-* [VFDB](http://www.mgc.ac.cn/VFs/)
-* [Ecoli_VF](https://github.com/phac-nml/ecoli_vf)
-* [VICTORS](https://phidias.us/victors/)
-* [BacMet](http://bacmet.biomedicine.gu.se)
-* [UPEC/ExPEC VF DB](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv)
-* [VirulenceFinder](https://bitbucket.org/genomicepidemiology/virulencefinder_db)
-* [CryptoGenotyper](https://github.com/phac-nml/CryptoGenotyper)
+`--db` | Database | Type | Description
+-------|----------|------|------------
+`ncbi` | [NCBI AMRFinderPlus](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA313047) | `nucl` | Acquired antimicrobial resistance genes (default)
+`card` | [CARD](https://card.mcmaster.ca/) | `nucl` | Comprehensive Antibiotic Resistance Database
+`resfinder` | [Resfinder](https://cge.cbs.dtu.dk/services/ResFinder/) | `nucl` | Acquired antimicrobial resistance genes (CGE)
+`argannot` | [ARG-ANNOT](http://en.mediterranee-infection.com/article.php?laref=283%26titre=arg-annot) | `nucl` | Antibiotic resistance gene annotation
+`megares` | [MEGARES](https://megares.meglab.org/) | `nucl` | Antimicrobial, metal, and biocide resistance genes
+`ecoh` | [EcOH](https://github.com/katholt/srst2/tree/master/data) | `nucl` | *E. coli* O and H serotype antigen genes
+`plasmidfinder` | [PlasmidFinder](https://cge.cbs.dtu.dk/services/PlasmidFinder/) | `nucl` | Plasmid replicon typing sequences (CGE)
+`vfdb` | [VFDB](http://www.mgc.ac.cn/VFs/) | `nucl` | Bacterial virulence factors (set B)
+`ecoli_vf` | [Ecoli_VF](https://github.com/phac-nml/ecoli_vf) | `nucl` | *E. coli* virulence factors
+`victors` | [VICTORS](https://phidias.us/victors/) | `prot` | Curated microbial virulence factor proteins
+`bacmet2` | [BacMet](http://bacmet.biomedicine.gu.se) | `prot` | Antibacterial biocide and metal resistance proteins
+`upec_expec_vf` | [UPEC/ExPEC VF DB](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv) | `nucl` | Uropathogenic and extraintestinal *E. coli* virulence factors
+`virulencefinder` | [VirulenceFinder](https://bitbucket.org/genomicepidemiology/virulencefinder_db) | `nucl` | Bacterial virulence genes (CGE)
+`cryptogenotyper` | [CryptoGenotyper](https://github.com/phac-nml/CryptoGenotyper) | `nucl` | *Cryptosporidium* 18S rRNA and *gp60* genotyping sequences
 
 You can check what you have installed with the `--list` command.
 This lists the available databases in TSV (or CSV with `--csv`) and four
@@ -348,4 +326,4 @@ Please report problems to the [Issues Page](https://github.com/tseemann/abricate
 
 ## Author
 
-Torsten Seemann | [@torstenseemann](https://twitter.com/torstenseemann) | [blog](http://thegenomefactory.blogspot.com/)
+[Torsten Seemann](https://tseemann.github.io/)
