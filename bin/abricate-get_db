@@ -62,16 +62,17 @@ make_path($tmpdir);
 # run the specific function from --db
 chdir $tmpdir;
 my $seq = $DATABASE{$db}->();
-map { is_full_gene($_) } @$seq;  # doesn't do anything?
+my $dbtype = (@$seq && $seq->[0]{TYPE}) ? $seq->[0]{TYPE} : 'nucl';
+map { is_full_gene($_) } @$seq if $dbtype eq 'nucl';  # doesn't do anything?
 $seq = dedupe_seq($seq);
 #print Dumper($seq);
 msg("Sorting sequences by ID");
 $seq = [ sort { $a->{ID} cmp $b->{ID} } @$seq ];
 save_fasta("$dir/sequences", $seq);
 
-msg("Formatting BLASTN database: $dir/sequences");
+msg("Formatting BLAST ($dbtype) database: $dir/sequences");
 my $logfile = "$tmpdir/makeblastdb.log";
-my $ec = system("makeblastdb -in '$dir/sequences' -title '$db' -dbtype nucl -hash_index -logfile $logfile");
+my $ec = system("makeblastdb -in '$dir/sequences' -title '$db' -dbtype $dbtype -hash_index -logfile $logfile");
 if ($ec != 0) {
   system("tail '$logfile'");
   err("Error with making BLAST database. See $logfile");
@@ -578,38 +579,22 @@ sub get_card {
 
 #..............................................................................
 sub get_victors {
-  # the CDS data is in .ffn and has source GI and coords
-  # the PROT data is in .faa and has the protein ref and /product
-
-  #>gi|115534241:2616-3152 Campylobacter jejuni plasmid pCJ01, complete sequence
-  download('https://phidias.us/victors/downloads/gen_downloads.php', 'victors.ffn');
-
-  #>gi|115534244|ref|YP_783826.1| hypothetical protein pCJ01p4 [Campylobacter jejuni]
+  # >gi|115534244|ref|YP_783826.1| hypothetical protein pCJ01p4 [Campylobacter jejuni]
+  # >gi|32395938|gb|AAO63167.1| thiol transferase Tc52 [Trypanosoma cruzi]
+  # >XP_012048491.1 phosphodiesterase [Cryptococcus neoformans var. grubii H99]
   download('https://phidias.us/victors/downloads/gen_downloads_protein.php', 'victors.faa');
 
-  my %gi;
-  open my $FAA, '<', 'victors.faa' or err("Can't open victors.faa: $!");
-  while (<$FAA>) {
-    #>gi|115534244|ref|YP_783826.1| hypothetical protein pCJ01p4 [Campylobacter jejuni]
-    next unless m"^>gi.(\d+).ref.([^|]+). ([^[]+)";
-    $gi{$1}{ACC} = $2;
-    $gi{$1}{DESC} = trim_spaces($3);
-  }
-
-  my $seqs = load_fasta("victors.ffn");
+  my $seqs = load_fasta('victors.faa');
 
   for my $s (@$seqs) {
-    #>gi|115534241:2616-3152 Campylobacter jejuni plasmid pCJ01, complete sequence
-    if ($s->{ID} =~ m/gi\|(\d+):(c?\d+-\d+)/) {
-      $s->{ACC}  = $gi{$1}{ACC}  || "gi|$1:$2";
-      $s->{DESC} = $gi{$1}{DESC} || $s->{DESC} || 'hypothetical protein';
+    my $acc = $s->{ID};
+    if ($s->{ID} =~ m/^gi\|\d+\|[^|]+\|([^|]+)\|/) {
+      $acc = $1;
     }
-    else {
-      $s->{ACC}  = $s->{ID};
-      $s->{DESC} ||= 'hypothetical protein';
-    }
+    $s->{ID}   = $acc;
+    $s->{ACC}  = $acc;
+    $s->{DESC} = trim_spaces($s->{DESC} || $acc);
   }
-#  print Dumper($seqs); exit;
 
   return $seqs;
 }
