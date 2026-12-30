@@ -1,0 +1,11 @@
+{
+   "citation" : "Bengtsson-Palme J et al. (2026) CLEVER: Comprehensive Library of Established and Verified Environmental Resistance genes (https://microbiology.se/clever/)",
+   "date" : "2026-12-30",
+   "description" : "Verified and latent environmental antibiotic resistance gene families (CLEVER v2.0)",
+   "fullname" : "CLEVER Antibiotic Resistance Gene Database",
+   "license" : "Open source (https://github.com/bengtssonpalme/CLEVER)",
+   "message" : "",
+   "name" : "clever",
+   "url" : "https://microbiology.se/clever/",
+   "version" : "2.0 (2026-07-26)"
+}

@@ -45,6 +45,7 @@ my %DATABASE = (
   'resfinderfg'       => \&get_resfinderfg,      # https://github.com/RemiGSC/ResFinder_FG_Construction
   'mgedb'             => \&get_mgedb,            # https://bitbucket.org/mhkj/mgedb
   'tadb'              => \&get_tadb,             # https://bioinfo-mml.sjtu.edu.cn/TADB2/
+  'clever'            => \&get_clever,           # https://microbiology.se/clever/
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -531,6 +532,27 @@ sub get_tadb {
     push @all, @$seqs;
   }
   return \@all;
+}
+
+#..............................................................................
+sub get_clever {
+  my $zip = 'CLEVER_2.0.zip';
+  download('https://microbiology.se/clever_db/CLEVER_2.0.zip', $zip);
+  system("unzip -q -o $zip");
+  my $fasta = 'CLEVER_2.0/CLEVER.families.faa';
+  -r $fasta or err("Could not find $fasta in $zip");
+  my $seqs = load_fasta($fasta);
+
+  # >C2|aac(6')-Ib|aac6p-25_4|EMV|ResFinder|M23634.1 aac6p E M V ResFinder ...
+  for my $s (@$seqs) {
+    $s->{ID} =~ s/\r//g;
+    my($ver, $gene, $fam, $code, $src, $acc) = split m/\|/, $s->{ID};
+    $s->{ID}   = $gene || $fam || $s->{ID};
+    $s->{ACC}  = $acc  || $fam || '';
+    $s->{DESC} = join(' ', grep { length($_) } ($fam // '', "[$code]", $src // ''));
+    $s->{TYPE} = 'prot';
+  }
+  return $seqs;
 }
 
 #..............................................................................

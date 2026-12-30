@@ -120,6 +120,7 @@ ABRicate comes with some pre-downloaded databases:
 `resfinderfg` | [ResFinderFG v2.0](https://github.com/RemiGSC/ResFinder_FG_Construction) | `nucl` | Functional metagenomics-derived AMR genes
 `mgedb` | [MobileElementFinder](https://bitbucket.org/mhkj/mgedb) | `nucl` | Mobile genetic elements (IS elements, transposons, ICEs, MITEs)
 `tadb` | [TADB 2.0](https://bioinfo-mml.sjtu.edu.cn/TADB2/) | `nucl` | Experimentally validated bacterial Type II toxin-antitoxin genes
+`clever` | [CLEVER v2.0](https://microbiology.se/clever/) | `prot` | Verified and latent environmental antibiotic resistance gene families
 
 Each database folder includes a `metadata.json` file with its homepage, citation, license, version, and download date (printed on stderr when running ABRicate).
 
