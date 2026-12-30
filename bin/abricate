@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "2.12.0";
+my $VERSION = "2.12.1";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -646,20 +646,24 @@ sub list_databases {
   my $count=0;
   my @list;
   
-  for my $d (@dir) {
+  for my $d (sort { $a->basename cmp $b->basename } @dir) {
     my $name = $d->basename; # gives the 'file' part of the pathname
     my $dbname = "$from/$name/sequences";
     if (-r $dbname) {
       $setup_too and make_blast_database($dbname, $name);
       -r "$dbname.pin" || -r "$dbname.nin" or err("Database $name is not indexed, please try: abricate --setupdb");
       my $info = blast_database_info( $dbname );
+      my $meta = load_db_metadata("$from/$name/metadata.json");
+      my $ver  = ($meta && defined($meta->{version}) && length($meta->{version}))
+               ? $meta->{version}
+               : $info->{DATE};
       # save for end
-      push @list, [ $name, $info->{SEQUENCES}, $info->{DBTYPE}, $info->{DATE} ];
+      push @list, [ $name, $ver, $info->{SEQUENCES}, $info->{DBTYPE} ];
     }
   }
   if (@list) {
     # print to STDOUT
-    print line("DATABASE", "SEQUENCES", "DBTYPE", "DATE");
+    print line("DATABASE", "VERSION", "SEQUENCES", "DBTYPE");
     print map { line(@$_) } @list;
   }
   else {

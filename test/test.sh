@@ -36,6 +36,7 @@ setup () {
 }
 @test "List databases" {
   run -0 $exe --list
+  [[ "${lines[0]}" == $'DATABASE\tVERSION\tSEQUENCES\tDBTYPE' ]]
   [[ "$output" =~ "ncbi" ]]
   [[ "$output" =~ "card" ]]
   [[ "$output" =~ "virulencefinder" ]]

@@ -132,19 +132,18 @@ columns:
 ```
 % abricate --list
 
-DATABASE	SEQUENCES	DBTYPE	DATE
-ecoh	597	nucl	2025-Apr-14
-bacmet2	746	nucl	2025-Apr-14
-ncbi	7456	nucl	2025-Apr-14
-victors	4545	nucl	2025-Apr-14
-vfdb	4394	nucl	2025-Apr-14
-megares	7424	nucl	2025-Apr-14
-card	6048	nucl	2025-Apr-14
-plasmidfinder	488	nucl	2025-Apr-14
-resfinder	3174	nucl	2025-Apr-14
-argannot	2224	nucl	2025-Apr-14
-ecoli_vf	2701	nucl	2025-Apr-14
-
+DATABASE	VERSION	SEQUENCES	DBTYPE
+argannot	V6 (July 2019)	2224	nucl
+bacmet2	2.0	746	prot
+card	4.0.2	6059	nucl
+ecoh	70a6c54 (2019-02-26)	597	nucl
+ecoli_vf	d3b3b2f (2017-08-11)	2701	nucl
+megares	3.00	6635	nucl
+ncbi	2026-11-02	8453	nucl
+plasmidfinder	2.2.0 (07648fd)	488	nucl
+resfinder	2.7.0 (eb6c21a)	3206	nucl
+vfdb	setB	35172	nucl
+victors	2026-12-29	4063	prot
 ```
 
 The default database is `ncbi`.
@@ -286,8 +285,8 @@ and `DESC` can be any textual description.
 % # or just do this: makeblastdb -in sequences -title tinyamr -dbtype nucl -hash_index
 
 % abricate --list
-DATABASE  SEQUENCES  DBTYPE  DATE
-tinyamr   173        nucl    2019-Aug-28
+DATABASE  VERSION      SEQUENCES  DBTYPE
+tinyamr   2019-Aug-28  173        nucl
 
 % abricate --db tinyamr screen_this.fasta
 ```
