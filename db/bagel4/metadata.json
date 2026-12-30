@@ -1,0 +1,11 @@
+{
+   "citation" : "van Heel AJ et al. (2018) BAGEL4: a user-friendly web server to thoroughly mine RiPPs and bacteriocins. Nucleic Acids Res 46(W1):W278-W281. doi:10.1093/nar/gky383",
+   "date" : "2026-12-30",
+   "description" : "Bacterial Class I, II, and III bacteriocin and RiPP core peptide protein sequences (BAGEL4)",
+   "fullname" : "BAGEL4 Bacteriocin Database",
+   "license" : "Open source (https://github.com/annejong/BAGEL4)",
+   "message" : "",
+   "name" : "bagel4",
+   "url" : "http://bagel4.molgenrug.nl/",
+   "version" : "1.2 (85c0552)"
+}

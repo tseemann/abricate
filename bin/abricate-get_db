@@ -46,6 +46,7 @@ my %DATABASE = (
   'mgedb'             => \&get_mgedb,            # https://bitbucket.org/mhkj/mgedb
   'tadb'              => \&get_tadb,             # https://bioinfo-mml.sjtu.edu.cn/TADB2/
   'clever'            => \&get_clever,           # https://microbiology.se/clever/
+  'bagel4'            => \&get_bagel4,           # https://github.com/annejong/BAGEL4
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -553,6 +554,32 @@ sub get_clever {
     $s->{TYPE} = 'prot';
   }
   return $seqs;
+}
+
+#..............................................................................
+sub get_bagel4 {
+  my $base = 'https://raw.githubusercontent.com/annejong/BAGEL4/master/db_proteins';
+  my @all;
+  for my $cls (1, 2, 3) {
+    my $f = "bagel4_class${cls}bacteriocin_db.fasta";
+    download("$base/$f", $f);
+    my $seqs = load_fasta($f);
+    # >1.1;Anacyclamide_(AcyE)
+    for my $s (@$seqs) {
+      $s->{ID} =~ s/\r//g;
+      my($bid, $name) = split m/;/, $s->{ID}, 2;
+      $name //= $bid;
+      $name =~ s/_+$//;
+      $name =~ s/\s+/_/g;
+      $s->{ID}   = $name || "BAGEL4_$bid";
+      $s->{ACC}  = "BAGEL4:$bid";
+      $s->{DESC} = "$s->{ID} (Class $cls bacteriocin)";
+      $s->{ABX}  = ["CLASS_$cls"];
+      $s->{TYPE} = 'prot';
+    }
+    push @all, @$seqs;
+  }
+  return \@all;
 }
 
 #..............................................................................

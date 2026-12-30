@@ -121,6 +121,7 @@ ABRicate comes with some pre-downloaded databases:
 `mgedb` | [MobileElementFinder](https://bitbucket.org/mhkj/mgedb) | `nucl` | Mobile genetic elements (IS elements, transposons, ICEs, MITEs)
 `tadb` | [TADB 2.0](https://bioinfo-mml.sjtu.edu.cn/TADB2/) | `nucl` | Experimentally validated bacterial Type II toxin-antitoxin genes
 `clever` | [CLEVER v2.0](https://microbiology.se/clever/) | `prot` | Verified and latent environmental antibiotic resistance gene families
+`bagel4` | [BAGEL4](http://bagel4.molgenrug.nl/) | `prot` | Bacterial Class I, II, and III bacteriocin and RiPP core peptides
 
 Each database folder includes a `metadata.json` file with its homepage, citation, license, version, and download date (printed on stderr when running ABRicate).
 
