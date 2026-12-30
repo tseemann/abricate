@@ -1,0 +1,11 @@
+{
+   "citation" : "Bortolaia V et al. (2020) ResFinder 4.0 for predictions of phenotypes from genotypes. J Antimicrob Chemother 75(12):3491-3500. doi:10.1093/jac/dkaa345",
+   "date" : "2026-12-30",
+   "description" : "Disinfectant and biocide resistance genes (Center for Genomic Epidemiology)",
+   "fullname" : "DisinFinder Database",
+   "license" : "Apache-2.0",
+   "message" : "",
+   "name" : "disinfinder",
+   "url" : "https://bitbucket.org/genomicepidemiology/disinfinder_db",
+   "version" : "2.0.1 (09fc831)"
+}

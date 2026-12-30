@@ -113,6 +113,7 @@ ABRicate comes with some pre-downloaded databases:
 `virulencefinder` | [VirulenceFinder](https://bitbucket.org/genomicepidemiology/virulencefinder_db) | `nucl` | Bacterial virulence genes (CGE)
 `cryptogenotyper` | [CryptoGenotyper](https://github.com/phac-nml/CryptoGenotyper) | `nucl` | *Cryptosporidium* 18S rRNA and *gp60* genotyping sequences
 `serotypefinder` | [SerotypeFinder](https://bitbucket.org/genomicepidemiology/serotypefinder_db) | `nucl` | *E. coli* O and H antigen serotyping genes (CGE)
+`disinfinder` | [DisinFinder](https://bitbucket.org/genomicepidemiology/disinfinder_db) | `nucl` | Disinfectant and biocide resistance genes (CGE)
 
 Each database folder includes a `metadata.json` file with its homepage, citation, license, version, and download date (printed on stderr when running ABRicate).
 

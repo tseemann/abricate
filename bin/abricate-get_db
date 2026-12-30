@@ -38,6 +38,7 @@ my %DATABASE = (
   'victors'           => \&get_victors,
   'cryptogenotyper'   => \&get_cryptogenotyper,  # https://github.com/phac-nml/CryptoGenotyper
   'serotypefinder'    => \&get_serotypefinder,   # https://bitbucket.org/genomicepidemiology/serotypefinder_db
+  'disinfinder'       => \&get_disinfinder,      # https://bitbucket.org/genomicepidemiology/disinfinder_db
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -364,6 +365,56 @@ sub get_serotypefinder {
       $seq->{ACC}  = $acc;
       $seq->{DESC} = $gene;
     }
+  }
+
+  return \@seq;
+}
+
+#..............................................................................
+sub get_disinfinder {
+  my $name = "disinfinder_db";
+  my $url = "https://bitbucket.org/genomicepidemiology/$name.git";
+
+  if (-r $name and not $force) {
+    msg("Won't overwrite existing $name (use --force)");
+  }
+  else {
+    msg("Nuking existing folder: $name");
+    remove_tree("./$name");
+    msg("Cloning $url to $name");
+    system("git clone --quiet $url $name");
+  }
+
+  my %anno;
+  for my $line (path("$name/phenotypes.txt")->lines({ chomp => 1 })) {
+    next if $line =~ m/^#/ || $line =~ m/^Gene_accession/;
+    my @x = split m/\t/, $line;
+    next unless $x[0];
+    my $gene_acc = trim_spaces($x[0]);
+    my $class = trim_spaces($x[1] // '');
+    my $mech  = trim_spaces($x[4] // '');
+    my @abx = map { trim_spaces($_) }
+              grep { length($_) && $_ !~ m/(unknown|notes|^none)/i }
+              split m/,\s*/, ($x[2] // '');
+    $anno{$gene_acc} = {
+      DESC => join(' - ', grep { length($_) } ($class, $mech)),
+      ABX  => \@abx,
+    };
+  }
+  msg("get_disinfinder: $name/phenotypes.txt", scalar(keys %anno), "records");
+
+  my @seq;
+  for my $fasta (sort glob("$name/*.fsa")) {
+    push @seq, @{ load_fasta($fasta) };
+  }
+
+  for my $seq (@seq) {
+    my $orig = $seq->{ID};
+    my($id, $copy, $acc) = $orig =~ m/^(.*?)_(\d+)_(\S+)$/;
+    $seq->{ID}   = defined($id) ? "${id}_${copy}" : $orig;
+    $seq->{ACC}  = $acc // '';
+    $seq->{DESC} = ($anno{$orig} && $anno{$orig}{DESC}) ? $anno{$orig}{DESC} : ($id // $orig);
+    push @{$seq->{ABX}}, @{$anno{$orig}{ABX}} if $anno{$orig} && $anno{$orig}{ABX};
   }
 
   return \@seq;
