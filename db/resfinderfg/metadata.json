@@ -1,0 +1,11 @@
+{
+   "citation" : "Gschwind R et al. (2023) ResFinderFG v2.0: a database of antibiotic resistance genes obtained by functional metagenomics. Nucleic Acids Res 51(W1):W493-W500. doi:10.1093/nar/gkad384",
+   "date" : "2026-12-30",
+   "description" : "Functional metagenomics-derived antibiotic resistance genes (ResFinderFG v2.0)",
+   "fullname" : "ResFinderFG Database",
+   "license" : "Open source (https://github.com/RemiGSC/ResFinder_FG_Construction)",
+   "message" : "",
+   "name" : "resfinderfg",
+   "url" : "https://github.com/RemiGSC/ResFinder_FG_Construction",
+   "version" : "2.0 (7fabc3f)"
+}

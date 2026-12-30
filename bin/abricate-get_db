@@ -42,6 +42,7 @@ my %DATABASE = (
   'serotypefinder'    => \&get_serotypefinder,   # https://bitbucket.org/genomicepidemiology/serotypefinder_db
   'disinfinder'       => \&get_disinfinder,      # https://bitbucket.org/genomicepidemiology/disinfinder_db
   'fimtyper'          => \&get_fimtyper,         # https://bitbucket.org/genomicepidemiology/fimtyper_db
+  'resfinderfg'       => \&get_resfinderfg,      # https://github.com/RemiGSC/ResFinder_FG_Construction
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -450,6 +451,29 @@ sub get_fimtyper {
   }
 
   return \@seq;
+}
+
+#..............................................................................
+sub get_resfinderfg {
+  my $fasta = 'ResFinder_FG.fasta';
+  download(
+    'https://raw.githubusercontent.com/RemiGSC/ResFinder_FG_Construction/main/output/RFG_db/ResFinder_FG.fasta',
+    $fasta
+  );
+  my $seqs = load_fasta($fasta);
+
+  # >beta-lactamase|EU885954.1|larval_midguts|CAR
+  for my $s (@$seqs) {
+    $s->{ID} =~ s/\r//g;
+    my($gene, $acc, $src, $abx) = split m/\|/, $s->{ID};
+    $src //= '';
+    $src =~ s/_/ /g;
+    $s->{ID}   = $gene || $s->{ID};
+    $s->{ACC}  = $acc  // '';
+    $s->{DESC} = $src ? "$s->{ID} ($src)" : $s->{ID};
+    $s->{ABX}  = [ grep { length($_) } split m'[,;/]+', ($abx // '') ];
+  }
+  return $seqs;
 }
 
 #..............................................................................
