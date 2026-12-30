@@ -44,6 +44,7 @@ my %DATABASE = (
   'fimtyper'          => \&get_fimtyper,         # https://bitbucket.org/genomicepidemiology/fimtyper_db
   'resfinderfg'       => \&get_resfinderfg,      # https://github.com/RemiGSC/ResFinder_FG_Construction
   'mgedb'             => \&get_mgedb,            # https://bitbucket.org/mhkj/mgedb
+  'tadb'              => \&get_tadb,             # https://bioinfo-mml.sjtu.edu.cn/TADB2/
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -496,6 +497,40 @@ sub get_mgedb {
     $s->{DESC} = "Mobile genetic element $s->{ID}";
   }
   return $seqs;
+}
+
+#..............................................................................
+sub get_tadb {
+  my $base = 'https://bioinfo-mml.sjtu.edu.cn/TADB2/download/TADB2/20171013/nucleotide';
+  my %files = (
+    'type_II_T_exp.fas'  => 'TOXIN',
+    'type_II_AT_exp.fas' => 'ANTITOXIN',
+  );
+  my @all;
+  for my $f (sort keys %files) {
+    my $role = $files{$f};
+    download("$base/$f", $f);
+    my $seqs = load_fasta($f);
+    # >TADB|T1324 gi|15642775|ref|NC_000853.1|:c1332998-1332765 Thermotoga maritima MSB8 ... [TM1312]
+    for my $s (@$seqs) {
+      $s->{ID}   =~ s/\r//g;
+      $s->{DESC} =~ s/\r//g;
+      my $id = $s->{ID};
+      $id =~ s/^TADB\|//;
+      my $acc = '';
+      if ($s->{DESC} =~ m/(?:ref|gb|emb|dbj)\|([^|]+)\|/) {
+        $acc = $1;
+      }
+      my $desc = $s->{DESC};
+      $desc =~ s/^\S+\s+//;
+      $s->{ID}   = $id;
+      $s->{ACC}  = $acc;
+      $s->{DESC} = $desc || $id;
+      $s->{ABX}  = [$role];
+    }
+    push @all, @$seqs;
+  }
+  return \@all;
 }
 
 #..............................................................................

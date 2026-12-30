@@ -1,0 +1,11 @@
+{
+   "citation" : "Xie Y et al. (2018) TADB 2.0: an updated database of bacterial type II toxin-antitoxin loci. Nucleic Acids Res 46(D1):D749-D753. doi:10.1093/nar/gkx1033",
+   "date" : "2026-12-30",
+   "description" : "Experimentally validated bacterial Type II toxin-antitoxin (TA) genes (TADB 2.0)",
+   "fullname" : "Toxin-Antitoxin Database (TADB 2.0)",
+   "license" : "Free for academic and research use",
+   "message" : "",
+   "name" : "tadb",
+   "url" : "https://bioinfo-mml.sjtu.edu.cn/TADB2/",
+   "version" : "2.0 (20171013)"
+}
