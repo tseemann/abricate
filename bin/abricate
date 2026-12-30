@@ -18,7 +18,7 @@ my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
 my $URL = 'https://github.com/tseemann/abricate';
 
-my @OUTFMT = qw(tsv csv bed gff json);
+my @OUTFMT = qw(tsv csv bed gff gffseq json);
 my %OUTFMT = (map { $_=>1 } @OUTFMT);
 
 #..............................................................................
@@ -155,10 +155,11 @@ my $format = "6 @BLAST_FIELDS";
 if ($outfmt eq 'tsv' || $outfmt eq 'csv') {
   print line(@COLUMNS) unless $noheader;
 }
-elsif ($outfmt eq 'gff') {
+elsif ($outfmt eq 'gff' || $outfmt eq 'gffseq') {
   print "##gff-version 3\n" unless $noheader;
 }
 my @all_json;
+my(@gff_regions, @gff_features, @gff_fasta, %gff_seen_seq);
 my $gff_id = 0;
 
 FILE:
@@ -325,7 +326,7 @@ for my $file (@ARGV) {
       ), "\n";
     }
   }
-  elsif ($outfmt eq 'gff') {
+  elsif ($outfmt eq 'gff' || $outfmt eq 'gffseq') {
     my $id_prefix = gff_escape(basename($file));
     for my $h (@hit) {
       $gff_id++;
@@ -343,7 +344,7 @@ for my $file (@ARGV) {
         push @attr, "evalue="   . $h->{evalue};
         push @attr, "bitscore=" . $h->{bitscore};
       }
-      print join("\t",
+      my $row = join("\t",
         $h->{qseqid},
         "$EXE:$VERSION",
         'region',
@@ -353,7 +354,40 @@ for my $file (@ARGV) {
         $h->{strand},
         '.',
         join(';', @attr),
-      ), "\n";
+      ) . "\n";
+      if ($outfmt eq 'gffseq') {
+        push @gff_features, $row;
+      }
+      else {
+        print $row;
+      }
+    }
+    if ($outfmt eq 'gffseq') {
+      open my $fa, '-|', "any2fasta -q -u \Q$file\E" or err("Could not read sequences from '$file'");
+      my($cur_id, $cur_len, @cur_lines) = (undef, 0);
+      my $flush = sub {
+        return unless defined $cur_id;
+        if (!$gff_seen_seq{$cur_id}++) {
+          push @gff_regions, "##sequence-region $cur_id 1 $cur_len\n";
+          push @gff_fasta, @cur_lines;
+        }
+      };
+      while (my $line = <$fa>) {
+        if ($line =~ m/^>(\S+)/) {
+          $flush->();
+          $cur_id = $1;
+          $cur_len = 0;
+          @cur_lines = ($line);
+        }
+        elsif (defined $cur_id) {
+          my $s = $line;
+          $s =~ s/\s+//g;
+          $cur_len += length($s);
+          push @cur_lines, $line;
+        }
+      }
+      $flush->();
+      close $fa;
     }
   }
   elsif ($outfmt eq 'json') {
@@ -388,7 +422,13 @@ for my $file (@ARGV) {
   msg("Done.");
 }
 
-if ($outfmt eq 'json') {
+if ($outfmt eq 'gffseq') {
+  print @gff_regions;
+  print @gff_features;
+  print "##FASTA\n";
+  print @gff_fasta;
+}
+elsif ($outfmt eq 'json') {
   require JSON;
   print JSON->new->utf8->pretty->canonical->encode(\@all_json);
 }

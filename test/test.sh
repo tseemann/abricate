@@ -229,4 +229,14 @@ EOF
   [[ "$output" =~ "If you use the results of this search, please cite:" ]]
 }
 
+@test "Option --outfmt gffseq (#244)" {
+  run -0 $exe -q --outfmt gffseq assembly.fa
+  [[ "${lines[0]}" == "##gff-version 3" ]]
+  [[ "${lines[1]}" =~ ^##sequence-region\  ]]
+  [[ "$output" =~ $'\tregion\t' ]]
+  [[ "$output" =~ "##FASTA" ]]
+  [[ "$output" =~ ">LGJG01000038" ]]
+}
+
+
 
