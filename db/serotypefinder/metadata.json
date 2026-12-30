@@ -1,0 +1,11 @@
+{
+   "citation" : "Joensen KG et al. (2015) Rapid and Easy In Silico Serotyping of Escherichia coli Isolates by Use of Whole-Genome Sequencing Data. J Clin Microbiol 53(8):2410-2426. doi:10.1128/JCM.00008-15",
+   "date" : "2026-12-30",
+   "description" : "Escherichia coli O and H antigen serotyping genes (Center for Genomic Epidemiology)",
+   "fullname" : "SerotypeFinder Database",
+   "license" : "Apache-2.0",
+   "message" : "",
+   "name" : "serotypefinder",
+   "url" : "https://bitbucket.org/genomicepidemiology/serotypefinder_db",
+   "version" : "1.1.0 (d9be114)"
+}

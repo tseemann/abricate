@@ -112,6 +112,7 @@ ABRicate comes with some pre-downloaded databases:
 `upec_expec_vf` | [UPEC/ExPEC VF DB](https://github.com/FordeGenomics/ST167_Code/blob/main/UPEC-ExPEC_VF/UPEC_ExPEC_VF.tsv) | `nucl` | Uropathogenic and extraintestinal *E. coli* virulence factors
 `virulencefinder` | [VirulenceFinder](https://bitbucket.org/genomicepidemiology/virulencefinder_db) | `nucl` | Bacterial virulence genes (CGE)
 `cryptogenotyper` | [CryptoGenotyper](https://github.com/phac-nml/CryptoGenotyper) | `nucl` | *Cryptosporidium* 18S rRNA and *gp60* genotyping sequences
+`serotypefinder` | [SerotypeFinder](https://bitbucket.org/genomicepidemiology/serotypefinder_db) | `nucl` | *E. coli* O and H antigen serotyping genes (CGE)
 
 Each database folder includes a `metadata.json` file with its homepage, citation, license, version, and download date (printed on stderr when running ABRicate).
 

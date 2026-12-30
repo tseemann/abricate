@@ -37,7 +37,7 @@ my %DATABASE = (
   'bacmet2'           => \&get_bacmet2,
   'victors'           => \&get_victors,
   'cryptogenotyper'   => \&get_cryptogenotyper,  # https://github.com/phac-nml/CryptoGenotyper
-#  'serotypefinder'    => \&get_serotypefinder,
+  'serotypefinder'    => \&get_serotypefinder,   # https://bitbucket.org/genomicepidemiology/serotypefinder_db
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -348,14 +348,22 @@ sub get_serotypefinder {
     push @seq, @{ load_fasta($fasta) };
   }
 
-  # >fliC_44444_AY250028_H52
-  # FIXME - this is already in EcOH database!
+  # >fliC_307_AY249994_H9
+  # >wzx_1_GU299791_O1
   for my $seq (@seq) {
-    my($id,$copy,$acc) = $seq->{ID} =~ m/^(.*)_(\d+)_(\w+)$/;
-    #msg("serotypefinder: $1 $2 $3", $anno{$1});
-    $seq->{ID}   = "${id}_${copy}";
-    $seq->{ACC}  = $acc;
-    #$seq->{DESC} = $anno{$id} || '';
+    $seq->{ID} =~ s/\r//g;
+    if ($seq->{ID} =~ m/^([^_]+)_(\d+)_(.+)_([OH][^_]+)$/i) {
+      my($gene, $copy, $acc, $sero) = ($1, $2, $3, $4);
+      $seq->{ID}   = "${gene}-${sero}";
+      $seq->{ACC}  = $acc;
+      $seq->{DESC} = "$gene $sero antigen";
+    }
+    elsif ($seq->{ID} =~ m/^([^_]+)_(\d+)_(\S+)$/) {
+      my($gene, $copy, $acc) = ($1, $2, $3);
+      $seq->{ID}   = "${gene}_${copy}";
+      $seq->{ACC}  = $acc;
+      $seq->{DESC} = $gene;
+    }
   }
 
   return \@seq;
