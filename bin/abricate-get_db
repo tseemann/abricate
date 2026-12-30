@@ -29,6 +29,8 @@ my %DATABASE = (
   'card'              => \&get_card,
 #  'ncbibetalactamase' => \&get_ncbibetalactamase,
   'ncbi'              => \&get_ncbi,
+  'ncbi_stress'       => \&get_ncbi_stress,
+  'ncbi_virulence'    => \&get_ncbi_virulence,
   'vfdb'              => \&get_vfdb,
   'virulencefinder'   => \&get_virulencefinder,  # https://bitbucket.org/genomicepidemiology/virulencefinder_db
   'ecoli_vf'          => \&get_ecoli_vf,  # https://github.com/phac-nml/ecoli_vf
@@ -461,82 +463,60 @@ sub get_tag {
 }
 
 #..............................................................................
-sub get_ncbi {
+sub get_ncbi           { return get_ncbi_catalog('AMR'); }
+sub get_ncbi_stress    { return get_ncbi_catalog('STRESS'); }
+sub get_ncbi_virulence { return get_ncbi_catalog('VIRULENCE'); }
+
+sub get_ncbi_catalog {
+  my($want_type) = @_;
+  $want_type ||= 'AMR';
   my $AFP = "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database/latest";
-  #my $src = "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/data/latest/AMR_CDS";
   my $src = "$AFP/AMR_CDS.fa";
   my $name = "amr_cds.ffn";
-  #my $src2 = "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/data/latest/ReferenceGeneCatalog.txt";
   my $src2 = "$AFP/ReferenceGeneCatalog.txt";
   my $name2 = "amr_cds.tsv";
   
   if (-r $name and -r $name2 and not $force) {
     msg("Won't overwrite existing $name/$name2 (use --force)");
-#    exit(1);
   }
   else {
     download($src, $name);
     download($src2, $name2);
   }
 
-#1   allele
-#2   gene_family                   ble
-#3   whitelisted_taxa
-#4   product_name                  BLMA family bleomycin binding protein
-#5   scope                         core
-#6   type                          AMR
-#7   subtype                       AMR
-#8   class                         BLEOMYCIN
-#9   subclass                      BLEOMYCIN
-#10  refseq_protein_accession      WP_063842967.1
-#11  refseq_nucleotide_accession   NG_047554.1
-#12  curated_refseq_start          No
-#13  genbank_protein_accession     CAA02068.1
-#14  genbank_nucleotide_accession  A31900.1
-#15  genbank_strand_orientation    +
-#16  genbank_cds_start             6
-#17  genbank_cds_stop              374
-#18  pubmed_reference
-#19  blacklisted_taxa
-#20  db_version                    2019-08-27.1  
+  my $tsv_nuc  = load_tabular($name2, 10);  # refseq_nucleotide_accession
+  my $tsv_prot = load_tabular($name2, 9);   # refseq_protein_accession
+  my $tsv_gbp  = load_tabular($name2, 12);  # genbank_protein_accession
+  msg("[$name2] Loaded", scalar keys %$tsv_prot, "protein /", scalar keys %$tsv_nuc, "nucleotide records");
 
-  my $tsv = load_tabular($name2, 10);  # refseq_nucleotide_accession
-  msg("[$name2] Loaded", scalar keys %$tsv, "records");
-#  print Dumper($tsv);
-
-  # https://github.com/ncbi/amr/wiki/AMRFinderPlus-database#amrprot
-  #  0          1              2         3 4 5          6      7
-  # >1000909371|WP_061158039.1|NG_050200|1|1|blaTEM-156|blaTEM|class_A_beta-lactamase_TEM-156 NG_050200:101-961
-  # NEW! 5 DEC 2025
-  # >WP_061158039.1|NG_050200.1|1|1|blaTEM-156|blaTEM|class_A_beta-lactamase_TEM-156 NG_050200.1:101-961
   my @seq;
   my $in = Bio::SeqIO->new(-file=>$name, -format=>"fasta");
   while (my $rec = $in->next_seq) {
-    # parse ID
-    my($gi,$pi,$acc,$fp,$fn,$gene,$fam,$prod) = split m/\|/, $rec->id;
-    # https://github.com/ncbi/amr/issues/173
     my($pi,$acc,$fp,$fn,$gene,$fam,$prod) = split m/\|/, $rec->id;
-    # skip fusion genes
-    next unless $fp==1 and $fn==1;
-    # only keep true ARGs
+    next unless defined($fp) && defined($fn) && $fp==1 && $fn==1;
     $acc .= ".1" unless $acc =~ m/\.\d+$/;
-    my $t = $tsv->{$acc} or next;
-    next unless $t->{scope} eq 'core';
-    next unless $t->{type} eq 'AMR';
-    next unless $t->{subtype} eq 'AMR';    
-    # construct sequence record
+    my $t = $tsv_nuc->{$acc} || $tsv_prot->{$pi} || $tsv_gbp->{$pi} or next;
+    if ($want_type eq 'AMR') {
+      next unless $t->{scope} eq 'core';
+      next unless $t->{type} eq 'AMR';
+      next unless $t->{subtype} eq 'AMR';
+    }
+    else {
+      next unless $t->{type} eq $want_type;
+    }
     $prod =~ s/_/ /g;
     err("$pi: gene is empty") unless $gene;
     err("$pi: product is empty") unless $prod;
-    my $s = { ID=>$gene, ACC=>$t->{refseq_nucleotide_accession}, 
+    my $use_acc = $t->{refseq_nucleotide_accession} || $t->{genbank_nucleotide_accession} || $acc;
+    my $abx_str = $t->{subclass} || $t->{class} || ($want_type eq 'STRESS' ? $t->{subtype} : '');
+    my @abx = grep { length($_) } split m'/', ($abx_str // '');
+    my $s = { ID=>$gene, ACC=>$use_acc,
               DESC=>$prod, SEQ=>$rec->seq,
-              ABX=>[ split m'/', $t->{subclass} ]
+              ABX=>\@abx,
             };
     push @seq, $s;
-    msg("[$name]", 0+@seq, "|", $s->{ID}, "|", $s->{ACC}, "|", $s->{DESC});
-    #msg(Dumper($s));
-    msg($s->{ID}, " is fusion $fp/$fn") if "$fp$fn" ne '11';
   }
+  msg("[$name] Kept", scalar(@seq), "$want_type sequences");
   return \@seq;
 }
 

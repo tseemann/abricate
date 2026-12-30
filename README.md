@@ -115,6 +115,8 @@ ABRicate comes with some pre-downloaded databases:
 `serotypefinder` | [SerotypeFinder](https://bitbucket.org/genomicepidemiology/serotypefinder_db) | `nucl` | *E. coli* O and H antigen serotyping genes (CGE)
 `disinfinder` | [DisinFinder](https://bitbucket.org/genomicepidemiology/disinfinder_db) | `nucl` | Disinfectant and biocide resistance genes (CGE)
 `fimtyper` | [FimTyper](https://bitbucket.org/genomicepidemiology/fimtyper_db) | `nucl` | *E. coli* *fimH* subtyping alleles (CGE)
+`ncbi_stress` | [NCBI AMRFinderPlus Stress](https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/) | `nucl` | Biocide, metal, heat, and acid stress response genes (NCBI)
+`ncbi_virulence` | [NCBI AMRFinderPlus Virulence](https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/) | `nucl` | Curated bacterial virulence genes (NCBI)
 
 Each database folder includes a `metadata.json` file with its homepage, citation, license, version, and download date (printed on stderr when running ABRicate).
 

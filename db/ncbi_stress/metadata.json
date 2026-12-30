@@ -1,0 +1,11 @@
+{
+   "citation" : "Feldgarden M et al. (2021) AMRFinderPlus and the Reference Gene Catalog facilitate examination of the genomic links among antimicrobial resistance, stress response, and virulence. Sci Rep 11:12728. doi:10.1038/s41598-021-91456-0",
+   "date" : "2026-12-30",
+   "description" : "Stress response genes (biocide, metal, heat, and acid resistance) from the NCBI AMRFinderPlus Reference Gene Catalog",
+   "fullname" : "NCBI AMRFinderPlus Stress Response Genes",
+   "license" : "Public Domain (United States Government Work)",
+   "message" : "",
+   "name" : "ncbi_stress",
+   "url" : "https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/",
+   "version" : "2026-11-02"
+}
