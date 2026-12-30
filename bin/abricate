@@ -18,7 +18,7 @@ my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
 my $URL = 'https://github.com/tseemann/abricate';
 
-my @OUTFMT = qw(tsv csv bed gff gffseq json);
+my @OUTFMT = qw(tsv csv bed gff gffseq json fasta);
 my %OUTFMT = (map { $_=>1 } @OUTFMT);
 
 #..............................................................................
@@ -255,6 +255,7 @@ for my $file (@ARGV) {
       abx      => ($abx // ''),
       evalue   => $hit{evalue},
       bitscore => $hit{bitscore},
+      qseq     => $hit{qseq},
       row      => [
         $fname_out,
         $hit{qseqid}, 
@@ -414,6 +415,27 @@ for my $file (@ARGV) {
         $rec{BITSCORE} = 0 + $h->{bitscore};
       }
       push @all_json, \%rec;
+    }
+  }
+  elsif ($outfmt eq 'fasta') {
+    for my $h (@hit) {
+      (my $seq = $h->{qseq}) =~ s/-//g;
+      if ($dbinfo->{DBTYPE} eq 'nucl' && $h->{strand} eq '-') {
+        $seq = reverse $seq;
+        $seq =~ tr/ACGTacgt/TGCAtgca/;
+      }
+      my $seqid = "$h->{gene}_$h->{qseqid}:$h->{qstart}-$h->{qend}($h->{strand})";
+      my $desc = join(' ',
+        "file=$h->{file}",
+        "database=$h->{database}",
+        "coverage=" . sprintf("%.2f", $h->{pccov}),
+        "identity=" . sprintf("%.2f", $h->{pident}),
+        (length($h->{acc}) ? "accession=$h->{acc}" : ()),
+        (length($h->{product}) ? $h->{product} : ()),
+      );
+      print ">$seqid $desc\n";
+      $seq =~ s/(.{1,60})/$1\n/g;
+      print $seq;
     }
   }
 

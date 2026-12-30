@@ -210,7 +210,7 @@ DATABASES
   --db [X]        Database to use [ncbi].
   --db-fasta [X]  Custom FASTA file to use as temporary BLAST database [].
 OUTPUT
-  --outfmt [X]    Output format: tsv csv bed gff gffseq json [tsv].
+  --outfmt [X]    Output format: tsv csv bed gff gffseq json fasta [tsv].
   --noheader      Suppress column header row.
   --csv           Output CSV instead of TSV.
   --nopath        Strip filename paths from FILE column.

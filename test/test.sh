@@ -238,5 +238,13 @@ EOF
   [[ "$output" =~ ">LGJG01000038" ]]
 }
 
+@test "Option --outfmt fasta (#143)" {
+  run -0 $exe -q --outfmt fasta assembly.fa
+  [[ "${lines[0]}" =~ ^\>blaI_of_Z_LGJG01000038:62416-62796\(-\) ]]
+  [[ "${lines[1]}" =~ ^ATG ]]
+  [[ "$output" =~ ">blaZ_LGJG01000038:64650-65495(+)" ]]
+}
+
+
 
 
