@@ -114,6 +114,7 @@ ABRicate comes with some pre-downloaded databases:
 `cryptogenotyper` | [CryptoGenotyper](https://github.com/phac-nml/CryptoGenotyper) | `nucl` | *Cryptosporidium* 18S rRNA and *gp60* genotyping sequences
 `serotypefinder` | [SerotypeFinder](https://bitbucket.org/genomicepidemiology/serotypefinder_db) | `nucl` | *E. coli* O and H antigen serotyping genes (CGE)
 `disinfinder` | [DisinFinder](https://bitbucket.org/genomicepidemiology/disinfinder_db) | `nucl` | Disinfectant and biocide resistance genes (CGE)
+`fimtyper` | [FimTyper](https://bitbucket.org/genomicepidemiology/fimtyper_db) | `nucl` | *E. coli* *fimH* subtyping alleles (CGE)
 
 Each database folder includes a `metadata.json` file with its homepage, citation, license, version, and download date (printed on stderr when running ABRicate).
 

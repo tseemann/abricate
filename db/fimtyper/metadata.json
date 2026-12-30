@@ -1,0 +1,11 @@
+{
+   "citation" : "Roer L et al. (2017) Development of a Web Tool for Escherichia coli Subtyping Based on fimH Alleles. J Clin Microbiol 55(8):2538-2543. doi:10.1128/JCM.00737-17",
+   "date" : "2026-12-30",
+   "description" : "Escherichia coli fimH subtyping alleles (Center for Genomic Epidemiology)",
+   "fullname" : "FimTyper Database",
+   "license" : "Apache-2.0",
+   "message" : "",
+   "name" : "fimtyper",
+   "url" : "https://bitbucket.org/genomicepidemiology/fimtyper_db",
+   "version" : "1dd6cdd"
+}

@@ -39,6 +39,7 @@ my %DATABASE = (
   'cryptogenotyper'   => \&get_cryptogenotyper,  # https://github.com/phac-nml/CryptoGenotyper
   'serotypefinder'    => \&get_serotypefinder,   # https://bitbucket.org/genomicepidemiology/serotypefinder_db
   'disinfinder'       => \&get_disinfinder,      # https://bitbucket.org/genomicepidemiology/disinfinder_db
+  'fimtyper'          => \&get_fimtyper,         # https://bitbucket.org/genomicepidemiology/fimtyper_db
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -415,6 +416,35 @@ sub get_disinfinder {
     $seq->{ACC}  = $acc // '';
     $seq->{DESC} = ($anno{$orig} && $anno{$orig}{DESC}) ? $anno{$orig}{DESC} : ($id // $orig);
     push @{$seq->{ABX}}, @{$anno{$orig}{ABX}} if $anno{$orig} && $anno{$orig}{ABX};
+  }
+
+  return \@seq;
+}
+
+#..............................................................................
+sub get_fimtyper {
+  my $name = "fimtyper_db";
+  my $url = "https://bitbucket.org/genomicepidemiology/$name.git";
+
+  if (-r $name and not $force) {
+    msg("Won't overwrite existing $name (use --force)");
+  }
+  else {
+    msg("Nuking existing folder: $name");
+    remove_tree("./$name");
+    msg("Cloning $url to $name");
+    system("git clone --quiet $url $name");
+  }
+
+  my @seq;
+  for my $fasta (sort glob("$name/*.fsa")) {
+    push @seq, @{ load_fasta($fasta) };
+  }
+
+  for my $seq (@seq) {
+    $seq->{ID} =~ s/\r//g;
+    $seq->{ACC}  = $seq->{ID};
+    $seq->{DESC} = "Type 1 fimbrial adhesin $seq->{ID}";
   }
 
   return \@seq;
