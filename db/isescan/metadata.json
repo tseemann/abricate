@@ -1,0 +1,11 @@
+{
+   "citation" : "Xie Z, Tang H (2017) ISEScan: automated identification of insertion sequence elements in prokaryotic genomes. Bioinformatics 33(21):3340-3347. doi:10.1093/bioinformatics/btx433",
+   "date" : "2026-12-30",
+   "description" : "Insertion sequence (IS) family transposase reference proteins (ISEScan)",
+   "fullname" : "ISEScan Transposase Database",
+   "license" : "Apache-2.0",
+   "message" : "",
+   "name" : "isescan",
+   "url" : "https://github.com/xiezhq/ISEScan",
+   "version" : "62c3af5 (2020-04-09)"
+}

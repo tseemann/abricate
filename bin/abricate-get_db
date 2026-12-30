@@ -47,6 +47,7 @@ my %DATABASE = (
   'tadb'              => \&get_tadb,             # https://bioinfo-mml.sjtu.edu.cn/TADB2/
   'clever'            => \&get_clever,           # https://microbiology.se/clever/
   'bagel4'            => \&get_bagel4,           # https://github.com/annejong/BAGEL4
+  'isescan'           => \&get_isescan,          # https://github.com/xiezhq/ISEScan
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -580,6 +581,29 @@ sub get_bagel4 {
     push @all, @$seqs;
   }
   return \@all;
+}
+
+#..............................................................................
+sub get_isescan {
+  my $fasta = 'clusters.single.faa';
+  download(
+    'https://raw.githubusercontent.com/xiezhq/ISEScan/master/pHMMs/clusters.single.faa',
+    $fasta
+  );
+  my $seqs = load_fasta($fasta);
+
+  # >IS91_10|IS91||protein:plasmid:125550
+  for my $s (@$seqs) {
+    $s->{ID} =~ s/\r//g;
+    my($cluster, $fam, $sub, $src) = split m/\|/, $s->{ID};
+    $fam //= 'IS';
+    $s->{ID}   = $cluster || $s->{ID};
+    $s->{ACC}  = $src // '';
+    $s->{DESC} = "IS family $fam transposase";
+    $s->{ABX}  = [ grep { length($_) } ($fam) ];
+    $s->{TYPE} = 'prot';
+  }
+  return $seqs;
 }
 
 #..............................................................................
