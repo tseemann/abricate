@@ -1,0 +1,11 @@
+{
+   "citation" : "Johansson MHK et al. (2021) Detection of mobile genetic elements associated with antibiotic resistance in Salmonella enterica using a newly developed web tool: MobileElementFinder. J Antimicrob Chemother 76(1):101-109. doi:10.1093/jac/dkaa390",
+   "date" : "2026-12-30",
+   "description" : "Curated mobile genetic elements (IS elements, transposons, ICEs, MITEs) from MobileElementFinder",
+   "fullname" : "MobileElementFinder Database (MGEdb)",
+   "license" : "AGPL-3.0",
+   "message" : "",
+   "name" : "mgedb",
+   "url" : "https://bitbucket.org/mhkj/mgedb",
+   "version" : "1.1.1 (b35177f)"
+}

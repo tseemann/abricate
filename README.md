@@ -118,6 +118,7 @@ ABRicate comes with some pre-downloaded databases:
 `ncbi_stress` | [NCBI AMRFinderPlus Stress](https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/) | `nucl` | Biocide, metal, heat, and acid stress response genes (NCBI)
 `ncbi_virulence` | [NCBI AMRFinderPlus Virulence](https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/) | `nucl` | Curated bacterial virulence genes (NCBI)
 `resfinderfg` | [ResFinderFG v2.0](https://github.com/RemiGSC/ResFinder_FG_Construction) | `nucl` | Functional metagenomics-derived AMR genes
+`mgedb` | [MobileElementFinder](https://bitbucket.org/mhkj/mgedb) | `nucl` | Mobile genetic elements (IS elements, transposons, ICEs, MITEs)
 
 Each database folder includes a `metadata.json` file with its homepage, citation, license, version, and download date (printed on stderr when running ABRicate).
 

@@ -43,6 +43,7 @@ my %DATABASE = (
   'disinfinder'       => \&get_disinfinder,      # https://bitbucket.org/genomicepidemiology/disinfinder_db
   'fimtyper'          => \&get_fimtyper,         # https://bitbucket.org/genomicepidemiology/fimtyper_db
   'resfinderfg'       => \&get_resfinderfg,      # https://github.com/RemiGSC/ResFinder_FG_Construction
+  'mgedb'             => \&get_mgedb,            # https://bitbucket.org/mhkj/mgedb
 );
 my $DATABASES = join(' ', sort keys %DATABASE);
 
@@ -472,6 +473,27 @@ sub get_resfinderfg {
     $s->{ACC}  = $acc  // '';
     $s->{DESC} = $src ? "$s->{ID} ($src)" : $s->{ID};
     $s->{ABX}  = [ grep { length($_) } split m'[,;/]+', ($abx // '') ];
+  }
+  return $seqs;
+}
+
+#..............................................................................
+sub get_mgedb {
+  my $fasta = 'mge_records.fna';
+  download(
+    'https://bitbucket.org/mhkj/mgedb/raw/HEAD/mgedb/data/sequences.d/mge_records.fna',
+    $fasta
+  );
+  my $seqs = load_fasta($fasta);
+
+  # >10270-RD.1|1|CP000260
+  # >IS26|1|X00011
+  for my $s (@$seqs) {
+    $s->{ID} =~ s/\r//g;
+    my($name, $copy, $acc) = split m/\|/, $s->{ID};
+    $s->{ID}   = $name || $s->{ID};
+    $s->{ACC}  = $acc  // '';
+    $s->{DESC} = "Mobile genetic element $s->{ID}";
   }
   return $seqs;
 }
