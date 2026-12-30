@@ -64,9 +64,21 @@ assembly.gbk.bz2
 % abricate --fofn test/fofn.txt
 ```
 
-It does not accept raw FASTQ reads; please use
-[Ariba](https://github.com/sanger-pathogens/ariba) or
-[SRST2](https://github.com/katholt/srst2) for that.
+### FASTQ read input (via KMA)
+
+ABRicate also accepts raw FASTQ reads (`.fastq`, `.fq`, `.fastq.gz`, `.fq.gz`) for **nucleotide databases** using [KMA](https://bitbucket.org/genomicepidemiology/kma) (run `abricate --setupdb` once to build KMA indices):
+```
+# Paired-end Illumina: pass just R1 (R2 is auto-detected) or both R1 and R2 (automatically consolidated)
+abricate sample_R1.fastq.gz
+abricate sample_R1.fastq.gz sample_R2.fastq.gz
+
+# Disable R1/R2 auto-pairing and consolidation
+abricate --no-pairing sample_R1.fastq.gz
+
+# Oxford Nanopore (long reads >500 bp are auto-detected and mapped with KMA's -ont preset)
+abricate ont_reads.fastq.gz
+```
+Note: KMA only supports nucleotide databases; protein databases (`bacmet2`, `victors`, `clever`, `bagel4`, `isescan`) and `--translated` still require assembled contigs.
 
 ## Output
 
@@ -211,10 +223,10 @@ GENERAL
   --quiet         Quiet mode, no stderr output.
   --version       Print version and exit.
   --check         Check dependencies are installed.
-  --threads [N]   Use this many BLAST+ threads [1].
+  --threads [N]   Use this many BLAST+/KMA threads [1].
   --fofn [X]      Run on files listed in this file [].
 DATABASES
-  --setupdb       Format all the BLAST databases.
+  --setupdb       Format all the BLAST and KMA databases.
   --list          List included databases.
   --datadir [X]   Databases folder [/path/to/abricate/db].
   --db [X]        Database to use [ncbi].
@@ -233,6 +245,7 @@ MODE
   --identity      Use %IDENTITY instead of %COVERAGE in summary table.
   --count         Use hit count (0, 1, 2, ...) instead of %COVERAGE in summary table.
   --translated    Translate query and search protein version of DB (blastx).
+  --no-pairing    Do not auto-pair or consolidate R1/R2 FASTQ files for KMA.
 DOCUMENTATION
   https://github.com/tseemann/abricate
 ```

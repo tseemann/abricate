@@ -9,6 +9,7 @@ dependencies:
   - perl-json
   - perl-libwww-perl
   - blast >=2.7
+  - kma
   - any2fasta
   - unzip
   - gzip

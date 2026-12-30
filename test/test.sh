@@ -246,6 +246,58 @@ EOF
   [[ "$output" =~ ">blaZ_LGJG01000038:64650-65495(+)" ]]
 }
 
+@test "FASTQ input via KMA (auto-pairing, --no-pairing, ONT, prot error)" {
+  command -v kma >/dev/null 2>&1 || skip "kma not installed"
+  local tmp=$(mktemp -d)
+  # Extract blaZ sequence from assembly.fa and synthesize short R1/R2 + long ONT FASTQs
+  $exe -q --outfmt fasta assembly.fa | awk '/^>blaZ/{f=1;next} /^>/{f=0} f{printf "%s",$0}' > "$tmp/blaz.seq"
+  local seq=$(cat "$tmp/blaz.seq")
+  local len=${#seq}
+  # Synthesize tiled 150bp R1 and R2 reads
+  : > "$tmp/sample_R1.fastq"
+  : > "$tmp/sample_R2.fastq"
+  for ((i=0; i<=len-150; i+=30)); do
+    local s="${seq:i:150}"
+    local q=$(printf 'I%.0s' $(seq 1 ${#s}))
+    printf "@r%d/1\n%s\n+\n%s\n" "$i" "$s" "$q" >> "$tmp/sample_R1.fastq"
+    local rc=$(echo "$s" | rev | tr 'ACGTacgt' 'TGCAtgca')
+    printf "@r%d/2\n%s\n+\n%s\n" "$i" "$rc" "$q" >> "$tmp/sample_R2.fastq"
+  done
+  # Synthesize 8x long ONT reads (>600bp)
+  local qfull=$(printf 'I%.0s' $(seq 1 "$len"))
+  : > "$tmp/ont_reads.fastq"
+  for i in 1 2 3 4 5 6 7 8; do
+    printf "@ont%d\n%s\n+\n%s\n" "$i" "$seq" "$qfull" >> "$tmp/ont_reads.fastq"
+  done
+
+  # 1. R1 only -> auto-detects R2
+  run -0 $exe --db ncbi "$tmp/sample_R1.fastq"
+  [[ "$output" =~ "Auto-detected paired-end mate" ]]
+  [[ "$output" =~ "blaZ" ]]
+
+  # 2. R1 + R2 -> consolidates into single paired-end run
+  run -0 $exe --db ncbi "$tmp/sample_R1.fastq" "$tmp/sample_R2.fastq"
+  [[ "$output" =~ "Consolidated paired-end reads" ]]
+  [[ "$output" =~ "blaZ" ]]
+
+  # 3. --no-pairing -> runs R1 without pairing R2
+  run -0 $exe --no-pairing --db ncbi "$tmp/sample_R1.fastq"
+  [[ ! "$output" =~ "Auto-detected paired-end mate" ]]
+  [[ "$output" =~ "mapping single-end Illumina reads" ]]
+
+  # 4. Long/ONT reads -> uses Nanopore preset
+  run -0 $exe --db ncbi "$tmp/ont_reads.fastq"
+  [[ "$output" =~ "detected long/ONT reads" ]]
+  [[ "$output" =~ "blaZ" ]]
+
+  # 5. Protein DB -> clean error
+  run -1 $exe --db bacmet2 "$tmp/sample_R1.fastq"
+  [[ "$output" =~ "only supported for nucleotide databases" ]]
+
+  rm -rf "$tmp"
+}
+
+
 
 
 

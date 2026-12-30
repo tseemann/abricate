@@ -12,7 +12,7 @@ use Cwd qw(abs_path);
 #..............................................................................
 # Globals needed before --help etc
 
-my $VERSION = "2.12.1";
+my $VERSION = "2.13.0";
 my $EXE = basename($0);
 my $AUTHOR = 'Torsten Seemann';
 my $TWITTER = '@torstenseemann';
@@ -26,7 +26,7 @@ my %OUTFMT = (map { $_=>1 } @OUTFMT);
 
 my(@Options, $debug, $quiet, $setupdb, $list, $summary, $identity, $count, $translated, $check,
              $datadir, $db, $db_set, $db_fasta, $minid, $mincov, $minid_set, $mincov_set, $threads,
-             $noheader, $csv, $nopath, $scores, $fofn, $outfmt);
+             $noheader, $csv, $nopath, $scores, $fofn, $outfmt, $no_pairing);
 setOptions();
 
 #..............................................................................
@@ -162,31 +162,45 @@ my @all_json;
 my(@gff_regions, @gff_features, @gff_fasta, %gff_seen_seq);
 my $gff_id = 0;
 
+my $inputs = prepare_inputs(@ARGV);
+
 FILE:
-for my $file (@ARGV) {
+for my $in (@$inputs) {
+  my $file = $in->{file};
+  my $mate = $in->{mate};
+  my $fq   = $in->{fq};
   my @cand;
   my @hit;
   msg("Processing: $file");
   -r $file or err("'$file' does not exist, or is unreadable");
 
-  my $blastcmd = $dbinfo->{DBTYPE} eq 'nucl'
-               ? "blastn -task blastn -dust no -perc_identity $minid"
-               : "blastx -task blastx-fast -seg no"
-               ;
+  my $kma_tmpdir;
+  my $query_file = $file;
+  my $skip_blast = 0;
 
-  my $cmd = "bash -c 'set -euo pipefail;"
-          . " any2fasta -q -u \Q$file\E |"
-          . " $blastcmd -db \Q$db_path\E -outfmt \"$format\" -num_threads $threads"
-          . " -evalue 1E-20"
-          . " -max_target_seqs 10000"  # https://github.com/tseemann/abricate/issues/135
-#          . " -max_target_seqs ".$dbinfo->{SEQUENCES}   # Issue #76
-          . "'"
-          ;
+  if ($fq && $fq->{is_fastq}) {
+    ($query_file, $kma_tmpdir, $skip_blast) = run_kma($file, $mate, $fq, $db_path, $dbinfo->{DBTYPE});
+  }
 
-  msg("Running: $cmd") if $debug;
-  
-  open BLAST, "$cmd |";
-  while (<BLAST>) { 
+  if (!$skip_blast) {
+    my $blastcmd = $dbinfo->{DBTYPE} eq 'nucl'
+                 ? "blastn -task blastn -dust no -perc_identity $minid"
+                 : "blastx -task blastx-fast -seg no"
+                 ;
+
+    my $cmd = "bash -c 'set -euo pipefail;"
+            . " any2fasta -q -u \Q$query_file\E |"
+            . " $blastcmd -db \Q$db_path\E -outfmt \"$format\" -num_threads $threads"
+            . " -evalue 1E-20"
+            . " -max_target_seqs 10000"  # https://github.com/tseemann/abricate/issues/135
+#            . " -max_target_seqs ".$dbinfo->{SEQUENCES}   # Issue #76
+            . "'"
+            ;
+
+    msg("Running: $cmd") if $debug;
+    
+    open BLAST, "$cmd |";
+    while (<BLAST>) { 
     chomp;
     my @x = split m/\t/;
 
@@ -283,6 +297,7 @@ for my $file (@ARGV) {
       msg("Command exited with non-zero exit code $exitcode. Aborting Abricate.");
       exit($exitcode);
   }
+  }
 
   # Envelope-cull hits after --minid/--mincov filtering (issue #59)
   @cand = sort {
@@ -363,8 +378,8 @@ for my $file (@ARGV) {
         print $row;
       }
     }
-    if ($outfmt eq 'gffseq') {
-      open my $fa, '-|', "any2fasta -q -u \Q$file\E" or err("Could not read sequences from '$file'");
+    if ($outfmt eq 'gffseq' && !$skip_blast) {
+      open my $fa, '-|', "any2fasta -q -u \Q$query_file\E" or err("Could not read sequences from '$query_file'");
       my($cur_id, $cur_len, @cur_lines) = (undef, 0);
       my $flush = sub {
         return unless defined $cur_id;
@@ -466,6 +481,179 @@ sub gff_escape {
   $s //= '';
   $s =~ s/([%;=&,\t\r\n])/sprintf("%%%02X", ord($1))/ge;
   return $s;
+}
+
+#----------------------------------------------------------------------
+
+sub inspect_fastq {
+  my($file) = @_;
+  return undef unless defined($file) && -r $file && -f $file;
+  my $fh;
+  if ($file =~ m/\.gz$/i) {
+    open($fh, '-|', 'gzip', '-dc', $file) or return undef;
+  }
+  elsif ($file =~ m/\.bz2$/i) {
+    open($fh, '-|', 'bzip2', '-dc', $file) or return undef;
+  }
+  else {
+    open($fh, '<', $file) or return undef;
+  }
+  my $first;
+  while (defined(my $line = <$fh>)) {
+    next if $line =~ m/^\s*$/;
+    $first = $line;
+    last;
+  }
+  if (!defined($first) || $first !~ m/^@/) {
+    close $fh;
+    return undef;
+  }
+  my($n, $total_len) = (0, 0);
+  my $seq = <$fh>;
+  if (defined $seq) {
+    $seq =~ s/\s+//g;
+    $total_len += length($seq);
+    $n++;
+    <$fh>; <$fh>; # + and qual
+  }
+  while ($n < 100 && defined(my $hdr = <$fh>)) {
+    my $s = <$fh>;
+    last unless defined $s;
+    <$fh>; <$fh>;
+    $s =~ s/\s+//g;
+    $total_len += length($s);
+    $n++;
+  }
+  close $fh;
+  return undef unless $n > 0;
+  my $mean_len = int($total_len / $n + 0.5);
+  return {
+    is_fastq => 1,
+    mean_len => $mean_len,
+    is_long  => ($mean_len > 500 ? 1 : 0),
+  };
+}
+
+#----------------------------------------------------------------------
+
+sub find_r2_mate {
+  my($file) = @_;
+  if ($file =~ m/^(.+?)([_\.-]R?)1([_\.-]001)?(\.(?:fastq|fq)(?:\.(?:gz|bz2))?)$/i) {
+    my $r2 = $1 . $2 . '2' . ($3 // '') . $4;
+    return $r2 if $r2 ne $file;
+  }
+  return undef;
+}
+
+sub find_r1_mate {
+  my($file) = @_;
+  if ($file =~ m/^(.+?)([_\.-]R?)2([_\.-]001)?(\.(?:fastq|fq)(?:\.(?:gz|bz2))?)$/i) {
+    my $r1 = $1 . $2 . '1' . ($3 // '') . $4;
+    return $r1 if $r1 ne $file;
+  }
+  return undef;
+}
+
+#----------------------------------------------------------------------
+
+sub prepare_inputs {
+  my(@files) = @_;
+  my @out;
+  if ($no_pairing) {
+    for my $f (@files) {
+      push @out, { file => $f, mate => undef, fq => inspect_fastq($f) };
+    }
+    return \@out;
+  }
+
+  my %in_argv;
+  for my $f (@files) {
+    $in_argv{$f} = 1;
+    my $ap = eval { abs_path($f) };
+    $in_argv{$ap} = 1 if defined $ap;
+  }
+
+  my %skip;
+  for my $f (@files) {
+    my $ap = eval { abs_path($f) } // $f;
+    next if $skip{$f} || $skip{$ap};
+
+    # If user passed both R2 and R1 (in either order), skip R2 here; R1 will consolidate it
+    if (my $r1 = find_r1_mate($f)) {
+      my $r1_ap = eval { abs_path($r1) } // $r1;
+      if ($in_argv{$r1} || $in_argv{$r1_ap}) {
+        next;
+      }
+    }
+
+    my $fq = inspect_fastq($f);
+    my $mate;
+    if ($fq && !$fq->{is_long}) {
+      if (my $r2 = find_r2_mate($f)) {
+        if (-r $r2) {
+          my $r2_ap = eval { abs_path($r2) } // $r2;
+          if ($in_argv{$r2} || $in_argv{$r2_ap}) {
+            msg("Consolidated paired-end reads: $f + $r2 (use --no-pairing to process separately)");
+            $skip{$r2} = 1;
+            $skip{$r2_ap} = 1;
+          }
+          else {
+            msg("Auto-detected paired-end mate: $r2 (use --no-pairing to disable)");
+          }
+          $mate = $r2;
+        }
+      }
+    }
+    push @out, { file => $f, mate => $mate, fq => $fq };
+  }
+  return \@out;
+}
+
+#----------------------------------------------------------------------
+
+sub run_kma {
+  my($file, $mate, $fq, $db_path, $dbtype) = @_;
+  if ($dbtype eq 'prot') {
+    err("FASTQ input via KMA is only supported for nucleotide databases (not protein DB '$db' or --translated). Please assemble your reads first.");
+  }
+  require_exe('kma');
+  my $kma_db = "$db_path.kma";
+  -r "$kma_db.comp.b" or err("KMA index not found: $kma_db (please try: abricate --setupdb)");
+
+  require File::Temp;
+  my $tmpdir = File::Temp->newdir(CLEANUP => 1);
+  my $prefix = "$tmpdir/kma_out";
+  my $kma_cmd;
+  if ($fq->{is_long}) {
+    msg("KMA: detected long/ONT reads (mean length $fq->{mean_len} bp) — using Nanopore preset (-ont -bcNano -mp 20 -md 5)");
+    $kma_cmd = "kma -i \Q$file\E -t_db \Q$kma_db\E -o \Q$prefix\E -t $threads -ont -bcNano -mp 20 -md 5 -1t1 -ef";
+  }
+  elsif (defined $mate) {
+    msg("KMA: mapping paired-end Illumina reads (mean length $fq->{mean_len} bp): $file + $mate");
+    $kma_cmd = "kma -ipe \Q$file\E \Q$mate\E -t_db \Q$kma_db\E -o \Q$prefix\E -t $threads -cge -1t1 -ef";
+  }
+  else {
+    msg("KMA: mapping single-end Illumina reads (mean length $fq->{mean_len} bp): $file");
+    $kma_cmd = "kma -i \Q$file\E -t_db \Q$kma_db\E -o \Q$prefix\E -t $threads -cge -1t1 -ef";
+  }
+
+  msg("Running: $kma_cmd") if $debug;
+  my $rc = system("$kma_cmd 2>/dev/null");
+  err("KMA exited with error code " . ($rc >> 8) . " on '$file'") if $rc != 0;
+
+  my $fsa = "$prefix.fsa";
+  my $n_tpl = 0;
+  if (-r $fsa && -s $fsa) {
+    open my $fh, '<', $fsa;
+    while (<$fh>) { $n_tpl++ if m/^>/; }
+    close $fh;
+  }
+  if ($n_tpl == 0) {
+    msg("KMA: 0 templates matched in $file");
+    return ($fsa, $tmpdir, 1);
+  }
+  msg("KMA: matched $n_tpl template(s) in $file — screening KMA consensus sequences with BLAST");
+  return ($fsa, $tmpdir, 0);
 }
 
 
@@ -682,9 +870,18 @@ sub make_blast_database {
   my $letters = join '', @lines;
   my $dbtype = mol_type($letters);
   msg("Removing old BLAST indices for $path");
-  unlink <$path.[np]??>, <$path.aa>, <$path.aa.[np]??>;
+  unlink <$path.[np]??>, <$path.aa>, <$path.aa.[np]??>, <$path.kma.*>;
   msg("Making $dbtype BLAST index for $path");
   system("makeblastdb -in '$path' -title '$name' -dbtype $dbtype -logfile /dev/null");
+  if ($dbtype eq 'nucl') {
+    if (find_exe('kma')) {
+      msg("Making KMA index for $path");
+      system("kma index -i \Q$path\E -o \Q$path.kma\E 2>/dev/null");
+    }
+    elsif ($setupdb) {
+      wrn("kma not found in PATH; skipping KMA index for $path (only needed for FASTQ input)");
+    }
+  }
   if ($dbtype eq 'nucl' && ($setupdb || $translated)) {
     require Bio::SeqIO;
     my $in  = Bio::SeqIO->new(-file => $path, -format => 'fasta', -alphabet => 'dna');
@@ -755,16 +952,18 @@ sub err {
 
 #----------------------------------------------------------------------
 
+sub find_exe {
+  my($exe) = @_;
+  for my $dir ( File::Spec->path ) {
+    return "$dir/$exe" if -x "$dir/$exe";
+  }
+  return '';
+}
+
 sub require_exe {
   my(@arg) = @_;
   for my $exe (@arg) {
-    my $where = '';
-    for my $dir ( File::Spec->path ) {
-      if (-x "$dir/$exe") {
-        $where = "$dir/$exe";
-        last;
-      }
-    }
+    my $where = find_exe($exe);
     if ($where) {
       msg("Found '$exe' => $where") if $debug;
     }
@@ -788,10 +987,10 @@ sub setOptions {
     {OPT=>"quiet!",  VAR=>\$quiet, DESC=>"Quiet mode, no stderr output"},
     {OPT=>"version!",  VAR=>\&version, DESC=>"Print version and exit"},
     {OPT=>"check!",  VAR=>\$check, DESC=>"Check dependencies are installed"},
-    {OPT=>"threads=i",  VAR=>\$threads, DEFAULT=>1, DESC=>"Use this many BLAST+ threads"},
+    {OPT=>"threads=i",  VAR=>\$threads, DEFAULT=>1, DESC=>"Use this many BLAST+/KMA threads"},
     {OPT=>"fofn=s",  VAR=>\$fofn, DEFAULT=>'', DESC=>"Run on files listed in this file"},
     "DATABASES",
-    {OPT=>"setupdb!",  VAR=>\$setupdb, DESC=>"Format all the BLAST databases"},
+    {OPT=>"setupdb!",  VAR=>\$setupdb, DESC=>"Format all the BLAST and KMA databases"},
     {OPT=>"list!",  VAR=>\$list, DESC=>"List included databases"},
     {OPT=>"datadir=s",  VAR=>\$datadir, DEFAULT=>abs_path("$FindBin::RealBin/../db"), DESC=>"Databases folder"},
     {OPT=>"db=s",  VAR=>\$db, DEFAULT=>"ncbi", DESC=>"Database to use"},
@@ -810,6 +1009,7 @@ sub setOptions {
     {OPT=>"identity!",  VAR=>\$identity, DESC=>"Use %IDENTITY instead of %COVERAGE in summary table"},
     {OPT=>"count!",  VAR=>\$count, DESC=>"Use hit count (0, 1, 2, ...) instead of %COVERAGE in summary table"},
     {OPT=>"translated!",  VAR=>\$translated, DESC=>"Translate query and search protein version of DB (blastx)"},
+    {OPT=>"no-pairing!",  VAR=>\$no_pairing, DESC=>"Do not auto-pair or consolidate R1/R2 FASTQ files for KMA"},
   );
 
   @ARGV or usage(1);
